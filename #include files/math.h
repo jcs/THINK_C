@@ -7,49 +7,35 @@
 *****************************************************************************/
 
 #ifndef	_math_
+#define	_math_
 
-	#define	_math_							/* show symbols defined	*/
-	#define	PI		(3.14159265358979323846)
-	#define	PI2		(1.57079632679489661923)
-	#define	PI4		(0.78539816339744830966)
+#undef _MC68881_
+#if sizeof(double) == 12
+#define _MC68881_
+#endif
 
-	#define	E		(2.71828182845904523536)
+#undef _ERRORCHECK_
+#ifndef _NOERRORCHECK_
+#define _ERRORCHECK_
+#endif
 
-	typedef enum{
-					EDOM=33,
-					ERANGE=34
-				};
+#define	PI		(3.14159265358979323846)
+#define	PI2		(1.57079632679489661923)
+#define	PI4		(0.78539816339744830966)
+#define	E		(2.71828182845904523536)
 
-int abs(int i);
-long labs(long l);
+typedef enum { EDOM=33, ERANGE=34 };
+
+#ifdef _ERRORCHECK_
+extern int errno;	/* defined in stdio */
+#endif
 
 #ifdef _MC68881_
-#ifdef _ERRORCHECK_
-	double	acos(double x);
-	double	asin(double x);
-	double	atan(double x);
-	double	atan2(double y, double x);
-	double	ceil(double x);
-	double	cos(double x);
-	double	cosh(double x);
-	double	exp(double x);
-	double	fabs(double x);
-	double	floor(double x);
-	double	fmod(double x, double y);
-	double	frexp(double x, int *i);
-	double	ldexp(double x, int n);
-	double	log(double x);
-	double	log10(double x);
-	double	modf(double x, int *i);
-	double	pow(double x, double y);
-	double	sin(double x);
-	double	sinh(double x);
-	double	sqrt(double x);
-	double	tan(double x);
-	double	tanh(double x);
+
+	#ifdef _ERRORCHECK_
 	
-	#else
-	
+	/*  non-error-checking versions  */
+
 	double	_acos(double x);
 	double	_asin(double x);
 	double	_atan(double x);
@@ -65,13 +51,15 @@ long labs(long l);
 	double	_ldexp(double x, int n);
 	double	_log(double x);
 	double	_log10(double x);
-	double	_modf(double x, int *ip);
+	double	_modf(double x, double *ip);
 	double	_pow(double x, double y);
 	double	_sin(double x);
 	double	_sinh(double x);
 	double	_sqrt(double x);
 	double	_tan(double x);
 	double	_tanh(double x);
+
+	#else
 
 	#define acos(x)		_acos(x)
 	#define asin(x)		_asin(x)
@@ -98,52 +86,53 @@ long labs(long l);
 
 	#endif /* _ERRORCHECK_ */
 
-	typedef struct {
-		long long1;
-		long long2;
-	} TwoLongs;		/* the mantissa of a double, be it 80 or 96 bits */
-	
-	/* 80-bit extended */
-	typedef struct {
-		int			exponent;			/* word also contains sign bit */
-		TwoLongs	mantissa;
-	} Extended80;
-	
-	/* 96-bit extended */
-	typedef struct {
-		int			exponent;			/* word also contains sign bit */
-		int			reserved;			/* extra 16 bits of zero reserved for 68881 */
-		TwoLongs	mantissa;
-	} Extended96;
-#endif
+typedef struct {
+	long long1;
+	long long2;
+} TwoLongs;		/* the mantissa of a double, be it 80 or 96 bits */
 
-#ifdef _ERRORCHECK_
-extern	int	errno;	/* actually defined in stdio */
-#endif /* _ERRORCHECK */
- 
-#ifndef _MC68881_
-	double	acos(double x);
-	double	asin(double x);
-	double	atan(double x);
-	double	atan2(double y, double x);
-	double	ceil(double x);
-	double	cos(double x);
-	double	cosh(double x);
-	double	exp(double x);
-	double	fabs(double x);
-	double	floor(double x);
-	double	fmod(double x, double y);
-	double	frexp(double x, int *i);
-	double	ldexp(double x, int n);
-	double	log(double x);
-	double	log10(double x);
-	double	modf(double x, int *i);
-	double	pow(double x, double y);
-	double	sin(double x);
-	double	sinh(double x);
-	double	sqrt(double x);
-	double	tan(double x);
-	double	tanh(double x);
-#endif
+/* 80-bit extended */
+typedef struct {
+	int			exponent;			/* word also contains sign bit */
+	TwoLongs	mantissa;
+} Extended80;
+
+/* 96-bit extended */
+typedef struct {
+	int			exponent;			/* word also contains sign bit */
+	int			reserved;			/* extra 16 bits of zero reserved for 68881 */
+	TwoLongs	mantissa;
+} Extended96;
+
+#endif /* _MC68881_ */
+
+
+/*  functions  */
+
+int		abs(int i);
+long	labs(long l);
+
+double	acos(double x);
+double	asin(double x);
+double	atan(double x);
+double	atan2(double y, double x);
+double	ceil(double x);
+double	cos(double x);
+double	cosh(double x);
+double	exp(double x);
+double	fabs(double x);
+double	floor(double x);
+double	fmod(double x, double y);
+double	frexp(double x, int *i);
+double	ldexp(double x, int n);
+double	log(double x);
+double	log10(double x);
+double	modf(double x, double *i);
+double	pow(double x, double y);
+double	sin(double x);
+double	sinh(double x);
+double	sqrt(double x);
+double	tan(double x);
+double	tanh(double x);
 
 #endif /* _math_ */

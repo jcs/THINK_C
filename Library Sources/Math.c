@@ -8,9 +8,14 @@
 	For details, refer to Harbison & Steele's "C: A Reference Manual",
 	Chapter 11.
 
+	Only one version of each function is defined by this library.
+	Whether error checking is done is determined by how this file
+	is compiled.  Error checking is ENABLED when the following
+	#define is COMMENTED OUT.
+	
 */
 
-#include "config.h"
+/*#define _NOERRORCHECK_*/
 #include "math.h"
 #include "sane.h"
 
@@ -455,14 +460,10 @@ double x;
 
 double modf(x, nptr)
 double x;
-register int *nptr;
+register double *nptr;
 {
-	if (abs(*nptr = x) > fabs(x)) {
-		if (*nptr > 0)
-			--*nptr;
-		else
-			++*nptr;
-	}
+	*nptr = x;
+	fp68k(nptr, FOTTI);
 	return(x - *nptr);
 }
 
@@ -475,7 +476,7 @@ register int *nptr;
 double pow(x, y)
 double x, y;
 {
-	int exactint = 0;
+	int odd = 0;
 	double z;
 	
 	ClearExceptions();
@@ -491,19 +492,19 @@ double x, y;
 	if (y == 0)
 		return(One);
 	if (x < 0) {
-		modf(y, &exactint);
-		if (exactint != y) {
+		if (modf(y, &y)) {
 #ifdef _ERRORCHECK_
 			errno = EDOM;
 #endif
 			return (MinusMax);
 		}
 		x = -x;
+		odd = fmod(y, Two);
 	}
 	elems68k(&y, &x, FOPWRY);
 	
 	RangeCheck(x);
-	return((exactint & 1) ? -x : x);
+	return(odd ? -x : x);
 }
 
 /*

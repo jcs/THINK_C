@@ -7,10 +7,19 @@
 	
 	For details, refer to Harbison & Steele's "C: A Reference Manual",
 	Chapter 11.
+	
+	Two versions of each function are defined by this library:  an
+	error-checking version (e.g. "sin") and a non-error-checking
+	version (e.g. "_sin").
+	
+	The non-underscore names can be made to refer to the non-error-
+	checking functions by #defining _NOERRORCHECK_ before #including
+	"math.h".  Doing so in THIS file suppresses the definitions of
+	the error-checking versions of the functions altogether.
 
 */
 
-#include "config.h"
+/*#define _NOERRORCHECK_*/
 #include "math.h"
 #include "sane.h"
 
@@ -322,6 +331,7 @@ double x, y;
 	_to80(y);
 	fp68k(&_x80, FOABS);
 	fp68k(&_x80, &tz, FOREM);
+	_to96(y);
 	_x80tox96(tz, z);
 	
 	if (x > 0 && z < 0)
@@ -397,14 +407,11 @@ double x;
 
 double _modf(x, nptr)
 double x;
-register int *nptr;
+register double *nptr;
 {
-	if (abs(*nptr = x) > _fabs(x)) {
-		if (*nptr > 0)
-			--*nptr;
-		else
-			++*nptr;
-	}
+	_to80(x);
+	fp68k(&_x80, FOTTI);
+	x80tox96(&_x80, nptr);
 	return(x - *nptr);
 }
 
@@ -415,8 +422,9 @@ double x, y;
 	_x96tox80(y, ty);
 	_x96tox80(x, tx);
 	elems68k(&ty, &tx, FOPWRY);
-	_x80tox96(ty, y);
+/*	_x80tox96(ty, y);	*/
 	_x80tox96(tx, x);
+	return(x);
 }
 
 double _sin(x)
@@ -607,8 +615,7 @@ double x;
 
 
 double modf(x, nptr)
-double x;
-register int *nptr;
+double x, *nptr;
 {
 	return(_modf(x, nptr));
 }
@@ -616,7 +623,7 @@ register int *nptr;
 double pow(x, y)
 double x, y;
 {
-	int exactint = 0;
+	int odd = 0;
 	Extended80 tx, ty;
 	
 	ClearExceptions();
@@ -633,19 +640,19 @@ double x, y;
 	if (y == 0)
 		return(One);
 	if (x < 0) {
-		_modf(y, &exactint);
-		if (exactint != y) {
+		if (_modf(y, &y)) {
 #ifdef _ERRORCHECK_
 			errno = EDOM;
 #endif
 			return (MinusMax);
 		}
 		x = -x;
+		odd = _fmod(y, Two);
 	}
 
 	x = _pow(x, y);
 	RangeCheck(x);
-	return((exactint & 1) ? -x : x);
+	return(odd ? -x : x);
 }
 
 double sin(x)
@@ -663,7 +670,6 @@ double x;
 	ClearExceptions();
 	y = _sinh(x);
 	RangeCheck(y);
-	xfersign(x, &y);
 	return(y);
 }
 

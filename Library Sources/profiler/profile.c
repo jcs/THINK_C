@@ -134,7 +134,7 @@ time TickCount()
 		saveEnable = VIAEnable;
 		VIAEnable |= 0x40;
 
-		onexit( Remove_Rollover );
+		_onexit( Remove_Rollover );
 		timer = 1;
 	}
 	

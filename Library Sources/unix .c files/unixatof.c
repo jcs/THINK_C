@@ -1,6 +1,5 @@
 /*	(C) Copyright 1986. THINK Technologies, Inc.  All rights reserved. */	
 
-#include "config.h"
 #include "unix.h"
 #include "sane.h"
 #include "MacTypes.h"

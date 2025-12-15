@@ -9,8 +9,6 @@
 /* comment this out if you don't need floating point numeric support */
 #define	_FORMAT_FP_
 
-#include "config.h"
-
 #ifndef _stdioh_
 #include "stdio.h"
 #endif

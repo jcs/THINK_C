@@ -4,8 +4,6 @@
 	(C) Copyright 1986. THINK Technologies, Inc.  All rights reserved.
 */
 
-#include "config.h"
-
 #ifndef _stdioh_
 #include "stdio.h"
 #endif
