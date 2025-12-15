@@ -1,103 +1,116 @@
-/*
-	TerminalTool.h
-	C Interface to the Terminal Manager Tools
-	Copyright © Apple Computer, Inc.	1988-90
-	All rights reserved
-	
-*/
+
+/************************************************************
+
+Created: Thursday, September 12, 1991 at 11:06 AM
+ TerminalTools.h
+ C Interface to the Macintosh Libraries
+
+
+  Copyright Apple Computer, Inc. 1988-1991
+  All rights reserved
+
+************************************************************/
+
 
 #ifndef __TERMINALTOOLS__
 #define __TERMINALTOOLS__
 
 #ifndef __DIALOGS__
-#include <dialogs.h>
-#endif	__DIALOGS__
+#include <Dialogs.h>
+#endif
 
 #ifndef __TERMINALS__
 #include <Terminals.h>
-#endif	__TERMINALS__
-
-#define	tdefType			'tdef'
-#define	tvalType			'tval'
-#define	tsetType			'tset'
-#define	tlocType			'tloc'
-#define	tscrType			'tscr'
-#define	tbndType			'tbnd'
-#define	tverType			'vers'
-
-#define	tmInitMsg 			0	
-#define	tmDisposeMsg 		1
-#define	tmSuspendMsg		2
-#define	tmResumeMsg			3
-#define	tmMenuMsg			4
-#define	tmEventMsg			5
-#define tmActivateMsg 		6
-#define tmDeactivateMsg 	7
-#define	tmGetErrorStringMsg	8
-
-
-#define tmIdleMsg 			50
-#define	tmResetMsg 			51
-
-#define	tmKeyMsg			100
-#define	tmStreamMsg			101
-#define	tmResizeMsg			102 
-#define	tmUpdateMsg			103 
-#define	tmClickMsg			104
-#define	tmGetSelectionMsg	105
-#define	tmSetSelectionMsg	106
-#define	tmScrollMsg			107 
-#define	tmClearMsg			108
-#define	tmGetLineMsg		109
-#define	tmPaintMsg			110
-#define	tmCursorMsg			111
-#define	tmGetEnvironsMsg	112	
-#define	tmDoTermKeyMsg		113	
-#define tmCountTermKeysMsg	114
-#define	tmGetIndTermKeyMsg	115
-
-#define	tmValidateMsg		0
-#define	tmDefaultMsg		1
-
-#define	tmSpreflightMsg		0
-#define	tmSsetupMsg			1
-#define tmSitemMsg			2
-#define	tmSfilterMsg		3
-#define	tmScleanupMsg		4
-
-#define	tmMgetMsg			0
-#define	tmMsetMsg			1
-
-#define tmL2English			0
-#define tmL2Intl			1
-
-struct TMSearchBlock {
-		StringHandle	theString;
-		Rect			where;
-		TMSearchTypes	searchType;
-		ProcPtr			callBack;
-		short			refnum;
-		struct TMSearchBlock	*next;
-};
-
-#ifndef __cplusplus
-typedef struct TMSearchBlock TMSearchBlock;
 #endif
 
+
+enum {
+
+
+#define tdefType 'tdef'
+#define tvalType 'tval'
+#define tsetType 'tset'
+#define tlocType 'tloc'
+#define tscrType 'tscr'
+#define tbndType 'tbnd'
+#define tverType 'vers'
+
+/* messages */
+
+ tmInitMsg = 0,
+ tmDisposeMsg = 1,
+ tmSuspendMsg = 2,
+ tmResumeMsg = 3,
+ tmMenuMsg = 4,
+ tmEventMsg = 5,
+ tmActivateMsg = 6,
+ tmDeactivateMsg = 7,
+ tmGetErrorStringMsg = 8,
+
+ tmIdleMsg = 50,
+ tmResetMsg = 51,
+
+ tmKeyMsg = 100,
+ tmStreamMsg = 101,
+ tmResizeMsg = 102,
+ tmUpdateMsg = 103,
+ tmClickMsg = 104,
+ tmGetSelectionMsg = 105,
+ tmSetSelectionMsg = 106,
+ tmScrollMsg = 107,
+ tmClearMsg = 108
+};
+enum {
+ tmGetLineMsg = 109,
+ tmPaintMsg = 110,
+ tmCursorMsg = 111,
+ tmGetEnvironsMsg = 112,
+ tmDoTermKeyMsg = 113,
+ tmCountTermKeysMsg = 114,
+ tmGetIndTermKeyMsg = 115,
+
+/* messages for validate DefProc    */
+ tmValidateMsg = 0,
+ tmDefaultMsg = 1,
+
+/* messages for Setup DefProc    */
+ tmSpreflightMsg = 0,
+ tmSsetupMsg = 1,
+ tmSitemMsg = 2,
+ tmSfilterMsg = 3,
+ tmScleanupMsg = 4,
+
+/* messages for scripting defProc    */
+ tmMgetMsg = 0,
+ tmMsetMsg = 1,
+
+/* messages for localization defProc  */
+ tmL2English = 0,
+ tmL2Intl = 1
+};
+
+struct TMSearchBlock {
+ StringHandle theString;
+ Rect where;
+ TMSearchTypes searchType;
+ ProcPtr callBack;
+ short refnum;
+ struct TMSearchBlock *next;
+};
+
+typedef struct TMSearchBlock TMSearchBlock;
 typedef TMSearchBlock *TMSearchBlockPtr;
 
 struct TMSetupStruct {
-		DialogPtr		theDialog;
-		short			count;
-		Ptr				theConfig;
-		short			procID;	
+ DialogPtr theDialog;
+ short count;
+ Ptr theConfig;
+ short procID;	/* procID of the tool */
 };
 
-#ifndef __cplusplus
 typedef struct TMSetupStruct TMSetupStruct;
-#endif
-
 typedef TMSetupStruct *TMSetupPtr;
 
 
-#endif __TERMINALTOOLS__
+
+#endif

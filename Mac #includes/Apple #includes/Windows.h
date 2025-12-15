@@ -183,7 +183,9 @@ pascal void CloseWindow(WindowPtr theWindow)
     = 0xA92D; 
 pascal void DisposeWindow(WindowPtr theWindow)
     = 0xA914; 
+#if !defined(__SC__) || !defined(THINK_C)
 void setwtitle(WindowPtr theWindow,char *title); 
+#endif
 pascal void GetWTitle(WindowPtr theWindow,Str255 title)
     = 0xA919; 
 pascal void SelectWindow(WindowPtr theWindow)
@@ -249,10 +251,14 @@ pascal void CalcVisBehind(WindowPeek startWindow,RgnHandle clobberedRgn)
     = 0xA90A; 
 pascal long GrowWindow(WindowPtr theWindow,Point startPt,const Rect *bBox)
     = 0xA92B; 
+#if !defined(__SC__) || !defined(THINK_C)
 Boolean trackgoaway(WindowPtr theWindow,Point *thePt); 
+#endif
 pascal short FindWindow(Point thePoint,WindowPtr *theWindow)
     = 0xA92C; 
+#if !defined(__SC__) || !defined(THINK_C)
 short findwindow(Point *thePoint,WindowPtr *theWindow); 
+#endif
 pascal long PinRect(const Rect *theRect,Point thePt)
     = 0xA94E; 
 pascal long DragGrayRgn(RgnHandle theRgn,Point startPt,const Rect *boundsRect,
@@ -262,37 +268,51 @@ pascal Boolean TrackBox(WindowPtr theWindow,Point thePt,short partCode)
     = 0xA83B; 
 pascal void GetCWMgrPort(CGrafPtr *wMgrCPort)
     = 0xAA48; 
+#if !defined(__SC__) || !defined(THINK_C)
 void getwtitle(WindowPtr theWindow,char *title); 
+#endif
 pascal void SetWinColor(WindowPtr theWindow,WCTabHandle newColorTable)
     = 0xAA41; 
 pascal Boolean GetAuxWin(WindowPtr theWindow,AuxWinHandle *awHndl)
     = 0xAA42; 
+#if !defined(__SC__) || !defined(THINK_C)
 long growwindow(WindowPtr theWindow,Point *startPt,const Rect *bBox); 
+#endif
 pascal void SetDeskCPat(PixPatHandle deskPixPat)
     = 0xAA47; 
+#if !defined(__SC__) || !defined(THINK_C)
 WindowPtr newwindow(void *wStorage,const Rect *boundsRect,char *title,Boolean visible,
     short theProc,WindowPtr behind,Boolean goAwayFlag,long refCon); 
+#endif
 pascal WindowPtr NewCWindow(void *wStorage,const Rect *boundsRect,ConstStr255Param title,
     Boolean visible,short procID,WindowPtr behind,Boolean goAwayFlag,long refCon)
     = 0xAA45; 
+#if !defined(__SC__) || !defined(THINK_C)
 WindowPtr newcwindow(void *wStorage,const Rect *boundsRect,char *title,
     Boolean visible,short procID,WindowPtr behind,Boolean goAwayFlag,long refCon); 
+#endif
 pascal WindowPtr GetNewCWindow(short windowID,void *wStorage,WindowPtr behind)
     = 0xAA46; 
 pascal short GetWVariant(WindowPtr theWindow)
     = 0xA80A; 
+#if !defined(__SC__) || !defined(THINK_C)
 long pinrect(const Rect *theRect,Point *thePt); 
+#endif
 #define GetGrayRgn() (* (RgnHandle*) 0x09EE)
 pascal void SetWTitle(WindowPtr theWindow,ConstStr255Param title)
     = 0xA91A; 
+#if !defined(__SC__) || !defined(THINK_C)
 Boolean trackbox(WindowPtr theWindow,Point *thePt,short partCode); 
+#endif
 pascal Boolean TrackGoAway(WindowPtr theWindow,Point thePt)
     = 0xA91E; 
 pascal void DragWindow(WindowPtr theWindow,Point startPt,const Rect *boundsRect)
     = 0xA925; 
+#if !defined(__SC__) || !defined(THINK_C)
 long draggrayrgn(RgnHandle theRgn,Point *startPt,const Rect *boundsRect,
     const Rect *slopRect,short axis,DragGrayRgnProcPtr actionProc); 
 void dragwindow(WindowPtr theWindow,Point *startPt,const Rect *boundsRect); 
+#endif
 #ifdef __cplusplus
 }
 #endif

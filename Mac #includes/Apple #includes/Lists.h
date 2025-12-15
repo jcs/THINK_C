@@ -82,9 +82,11 @@ typedef ListRec *ListPtr, **ListHandle;
 #ifdef __cplusplus
 extern "C" {
 #endif
+#if !defined(__SC__) || !defined(THINK_C)
 ListHandle lnew(Rect *rView,Rect *dataBounds,Point *cSize,short theProc,
     WindowPtr theWindow,Boolean drawIt,Boolean hasGrow,Boolean scrollHoriz,
     Boolean scrollVert); 
+#endif
 pascal ListHandle LNew(const Rect *rView,const Rect *dataBounds,Point cSize,
     short theProc,WindowPtr theWindow,Boolean drawIt,Boolean hasGrow,Boolean scrollHoriz,
     Boolean scrollVert)
@@ -140,9 +142,11 @@ pascal void LSetSelect(Boolean setIt,Cell theCell,ListHandle lHandle)
     = {0x3F3C,0x005C,0xA9E7}; 
 pascal void LDraw(Cell theCell,ListHandle lHandle)
     = {0x3F3C,0x0030,0xA9E7}; 
+#if !defined(__SC__) || !defined(THINK_C)
 void ldraw(Cell *theCell,ListHandle lHandle); 
 Boolean lclick(Point *pt,short modifiers,ListHandle lHandle); 
 void lcellsize(Point *cSize,ListHandle lHandle); 
+#endif
 #ifdef __cplusplus
 }
 #endif

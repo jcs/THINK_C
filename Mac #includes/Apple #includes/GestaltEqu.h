@@ -1,12 +1,13 @@
+
 /************************************************************
 
-Created: Sunday, January 6, 1991 at 9:27 PM
-    GestaltEqu.h
-    C Interface to the Macintosh Libraries
+Created: Wednesday, December 4, 1991 at 12:25 PM
+ GestaltEqu.h
+ C Interface to the Macintosh Libraries
 
 
-        Copyright Apple Computer, Inc.    1988-1990
-        All rights reserved
+  Copyright Apple Computer, Inc. 1988-1991
+  All rights reserved
 
 ************************************************************/
 
@@ -25,167 +26,181 @@ enum {
 /************************
  *    Gestalt error codes
  ************************/
-    gestaltUnknownErr = -5550,              /* value returned if Gestalt doesn't know the answer */
-    gestaltUndefSelectorErr = -5551,        /* undefined selector was passed to Gestalt */
-    gestaltDupSelectorErr = -5552,          /* tried to add an entry that already existed */
-    gestaltLocationErr = -5553,             /* gestalt function ptr wasn't in sysheap */
+ gestaltUnknownErr = -5550,						/* value returned if Gestalt doesn't know the answer */
+ gestaltUndefSelectorErr = -5551,				/* undefined selector was passed to Gestalt */
+ gestaltDupSelectorErr = -5552,					/* tried to add an entry that already existed */
+ gestaltLocationErr = -5553,					/* gestalt function ptr wasn't in sysheap */
 
 /**************************
  *    Environment Selectors
  **************************/
 
-#define gestaltVersion 'vers'               /* gestalt version */
-#define gestaltAddressingModeAttr 'addr'    /* addressing mode attributes */
+#define gestaltVersion 'vers'					/* gestalt version */
+#define gestaltAddressingModeAttr 'addr'		/* addressing mode attributes */
 
-    gestalt32BitAddressing = 0,             /* using 32-bit addressing mode */
-    gestalt32BitSysZone = 1,                /* 32-bit compatible system zone */
-    gestalt32BitCapable = 2,                /* Machine is 32-bit capable */
+ gestalt32BitAddressing = 0,					/* using 32-bit addressing mode */
+ gestalt32BitSysZone = 1,						/* 32-bit compatible system zone */
+ gestalt32BitCapable = 2,						/* Machine is 32-bit capable */
 
-#define gestaltAliasMgrAttr 'alis'          /* Alias Mgr Attributes */
+#define gestaltAliasMgrAttr 'alis'				/* Alias Mgr Attributes */
 
-    gestaltAliasMgrPresent = 0,             /* True if the Alias Mgr is present */
+ gestaltAliasMgrPresent = 0,					/* True if the Alias Mgr is present */
+ gestaltAliasMgrSupportsRemoteAppletalk = 1,	/* True if the Alias Mgr knows about Remote Appletalk */
 
-#define gestaltAppleTalkVersion 'atlk'      /* appletalk version */
-#define gestaltAUXVersion 'a/ux'            /*a/ux version, if present */
-#define gestaltConnMgrAttr 'conn'           /* connection mgr attributes    */
+#define gestaltAppleTalkVersion 'atlk'			/* appletalk version */
+#define gestaltAUXVersion 'a/ux'				/*a/ux version, if present */
+#define gestaltConnMgrAttr 'conn'				/* connection mgr attributes */
 
-    gestaltConnMgrPresent = 0,
-    gestaltConnMgrCMSearchFix = 1,          /* Fix to CMAddSearch?     */
+ gestaltConnMgrPresent = 0,
+ gestaltConnMgrCMSearchFix = 1,					/* Fix to CMAddSearch?  */
+ gestaltConnMgrErrorString = 2,					/* has CMGetErrorString() */
+ gestaltConnMgrMultiAsyncIO = 3,				/* CMNewIOPB, CMDisposeIOPB, CMPBRead, CMPBWrite, CMPBIOKill */
 
-#define gestaltCRMAttr 'crm '               /* comm resource mgr attributes */
+#define gestaltCRMAttr 'crm '					/* comm resource mgr attributes */
 
-    gestaltCRMPresent = 0,
+ gestaltCRMPresent = 0,
+ gestaltCRMPersistentFix = 1,					/* fix for persistent tools */
+ gestaltCRMToolRsrcCalls = 2,					/* has CRMGetToolResource/ReleaseToolResource */
 
-#define gestaltCTBVersion 'ctbv'            /* CommToolbox version */
-#define gestaltDBAccessMgrAttr 'dbac'       /* Database Access Mgr attributes */
+#define gestaltCTBVersion 'ctbv'				/* CommToolbox version */
+#define gestaltDBAccessMgrAttr 'dbac'			/* Database Access Mgr attributes */
 
-    gestaltDBAccessMgrPresent = 0,          /* True if Database Access Mgr present */
+ gestaltDBAccessMgrPresent = 0,					/* True if Database Access Mgr present */
 
-#define gestaltDITLExtAttr 'ditl'           /* AppenDITL, etc. calls from CTB */
+#define gestaltDITLExtAttr 'ditl'				/* AppenDITL, etc. calls from CTB */
 
-    gestaltDITLExtPresent = 0,              /* True if calls are present */
+ gestaltDITLExtPresent = 0,						/* True if calls are present */
 
-#define gestaltEasyAccessAttr 'easy'        /* Easy Access attributes */
+#define gestaltEasyAccessAttr 'easy'			/* Easy Access attributes */
 
-    gestaltEasyAccessOff = 0,               /* if Easy Access present, but off (no icon) */
-    gestaltEasyAccessOn = 1,                /* if Easy Access "On" */
-    gestaltEasyAccessSticky = 2,            /* if Easy Access "Sticky" */
-    gestaltEasyAccessLocked = 3,            /* if Easy Access "Locked" */
-
-#define gestaltEditionMgrAttr 'edtn'        /* Edition Mgr attributes */
-
-    gestaltEditionMgrPresent = 0,           /* True if Edition Mgr present */
-
-#define gestaltAppleEventsAttr 'evnt'       /* Apple Events attributes */
-
-    gestaltAppleEventsPresent = 0,          /* True if Apple Events present */
-
-#define gestaltFindFolderAttr 'fold'        /* Folder Mgr attributes */
-
-    gestaltFindFolderPresent = 0            /* True if Folder Mgr present */
+ gestaltEasyAccessOff = 0,						/* if Easy Access present, but off (no icon) */
+ gestaltEasyAccessOn = 1						/* if Easy Access "On" */
 };
 enum {
+ gestaltEasyAccessSticky = 2,					/* if Easy Access "Sticky" */
+ gestaltEasyAccessLocked = 3,					/* if Easy Access "Locked" */
 
-#define gestaltFontMgrAttr 'font'           /* Font Mgr attributes */
+#define gestaltEditionMgrAttr 'edtn'			/* Edition Mgr attributes */
 
-    gestaltOutlineFonts = 0,                /* True if Outline Fonts supported */
+ gestaltEditionMgrPresent = 0,					/* True if Edition Mgr present */
 
-#define gestaltFPUType 'fpu '               /* fpu type */
+#define gestaltAppleEventsAttr 'evnt'			/* Apple Events attributes */
 
-    gestaltNoFPU = 0,                       /* no FPU */
-    gestalt68881 = 1,                       /* 68881 FPU */
-    gestalt68882 = 2,                       /* 68882 FPU */
-    gestalt68040FPU = 3,                    /* 68040 built-in FPU */
+ gestaltAppleEventsPresent = 0,					/* True if Apple Events present */
 
-#define gestaltFSAttr 'fs  '                /* file system attributes */
+#define gestaltFindFolderAttr 'fold'			/* Folder Mgr attributes */
 
-    gestaltFullExtFSDispatching = 0,        /* has really cool new HFSDispatch dispatcher */
-    gestaltHasFSSpecCalls = 1,              /* has FSSpec calls    */
-    gestaltHasFileSystemManager = 2,        /* has a file system manager */
+ gestaltFindFolderPresent = 0,					/* True if Folder Mgr present */
 
-#define gestaltFXfrMgrAttr 'fxfr'           /* file transfer manager attributes */
+#define gestaltFontMgrAttr 'font'				/* Font Mgr attributes */
 
-    gestaltFXfrMgrPresent = 0,
+ gestaltOutlineFonts = 0,						/* True if Outline Fonts supported */
 
-#define gestaltHardwareAttr 'hdwr'          /* hardware attributes */
+#define gestaltFPUType 'fpu '					/* fpu type */
 
-    gestaltHasVIA1 = 0,                     /* VIA1 exists */
-    gestaltHasVIA2 = 1,                     /* VIA2 exists */
-    gestaltHasASC = 3,                      /* Apple Sound Chip exists */
-    gestaltHasSCC = 4,                      /* SCC exists */
-    gestaltHasSCSI = 7,                     /* SCSI exists */
-    gestaltHasSoftPowerOff = 19,            /* Capable of software power off */
+ gestaltNoFPU = 0,								/* no FPU */
+ gestalt68881 = 1,								/* 68881 FPU */
+ gestalt68882 = 2,								/* 68882 FPU */
+ gestalt68040FPU = 3,							/* 68040 built-in FPU */
 
-#define gestaltHelpMgrAttr 'help'           /* Help Mgr Attributes */
+#define gestaltFSAttr 'fs  '					/* file system attributes */
 
-    gestaltHelpMgrPresent = 0,              /* true if help mgr is present */
+ gestaltFullExtFSDispatching = 0,				/* has really cool new HFSDispatch dispatcher */
+ gestaltHasFSSpecCalls = 1,						/* has FSSpec calls */
+ gestaltHasFileSystemManager = 2,				/* has a file system manager */
 
-#define gestaltKeyboardType 'kbd '          /* keyboard type */
+#define gestaltFXfrMgrAttr 'fxfr'				/* file transfer manager attributes */
 
-    gestaltMacKbd = 1,
-    gestaltMacAndPad = 2,
-    gestaltMacPlusKbd = 3,
-    gestaltExtADBKbd = 4
+ gestaltFXfrMgrPresent = 0,
+ gestaltFXfrMgrMultiFile = 1,					/* supports FTSend and FTReceive */
+ gestaltFXfrMgrErrorString = 2,					/* supports FTGetErrorString */
+
+#define gestaltHardwareAttr 'hdwr'				/* hardware attributes */
+
+ gestaltHasVIA1 = 0,							/* VIA1 exists */
+ gestaltHasVIA2 = 1,							/* VIA2 exists */
+ gestaltHasASC = 3,								/* Apple Sound Chip exists */
+ gestaltHasSCC = 4								/* SCC exists */
 };
 enum {
-    gestaltStdADBKbd = 5,
-    gestaltPrtblADBKbd = 6,
-    gestaltPrtblISOKbd = 7,
-    gestaltStdISOADBKbd = 8,
-    gestaltExtISOADBKbd = 9,
-    gestaltADBKbdII = 10,
-    gestaltADBISOKbdII = 11,
+ gestaltHasSCSI = 7,							/* SCSI exists */
+ gestaltHasSoftPowerOff = 19,					/* Capable of software power off */
+ gestaltHasSCSI961 = 21,						/* 53C96 SCSI controller on internal bus */
+ gestaltHasSCSI962 = 22,						/* 53C96 SCSI controller on external bus */
+ gestaltHasUniversalROM = 24,					/* Do we have a Universal ROM?*/
 
-#define gestaltLowMemorySize 'lmem'         /* size of low memory area */
-#define gestaltLogicalRAMSize 'lram'        /* logical ram size */
-#define gestaltMiscAttr 'misc'              /* miscellaneous attributes */
+#define gestaltHelpMgrAttr 'help'				/* Help Mgr Attributes */
 
-    gestaltScrollingThrottle = 0,           /* true if scrolling throttle on */
-    gestaltSquareMenuBar = 2,               /* true if menu bar is square */
+ gestaltHelpMgrPresent = 0,						/* true if help mgr is present */
 
-#define gestaltMMUType 'mmu '               /* mmu type */
+#define gestaltKeyboardType 'kbd '				/* keyboard type */
 
-    gestaltNoMMU = 0,                       /* no MMU */
-    gestaltAMU = 1,                         /* address management unit */
-    gestalt68851 = 2,                       /* 68851 PMMU */
-    gestalt68030MMU = 3,                    /* 68030 built-in MMU */
-    gestalt68040MMU = 4,                    /* 68040 built-in MMU */
+ gestaltMacKbd = 1,
+ gestaltMacAndPad = 2,
+ gestaltMacPlusKbd = 3,
+ gestaltExtADBKbd = 4,
+ gestaltStdADBKbd = 5,
+ gestaltPrtblADBKbd = 6,
+ gestaltPrtblISOKbd = 7,
+ gestaltStdISOADBKbd = 8,
+ gestaltExtISOADBKbd = 9,
+ gestaltADBKbdII = 10,
+ gestaltADBISOKbdII = 11,
+ gestaltPwrBookADBKbd = 12,
+ gestaltPwrBookISOADBKbd = 13,
 
-#define gestaltStdNBPAttr 'nlup'            /* standard nbp attributes */
+#define gestaltLowMemorySize 'lmem'				/* size of low memory area */
+#define gestaltLogicalRAMSize 'lram'			/* logical ram size */
+#define gestaltMiscAttr 'misc'					/* miscellaneous attributes */
 
-    gestaltStdNBPPresent = 0,
-
-#define gestaltNotificationMgrAttr 'nmgr'   /* notification manager attributes */
-
-    gestaltNotificationPresent = 0,         /* notification manager exists */
-
-#define gestaltNuBusConnectors 'sltc'       /* bitmap of NuBus connectors*/
-#define gestaltOSAttr 'os  '                /* o/s attributes */
-
-    gestaltSysZoneGrowable = 0,             /* system heap is growable */
-    gestaltLaunchCanReturn = 1,             /* can return from launch */
-    gestaltLaunchFullFileSpec = 2,          /* can launch from full file spec */
-    gestaltLaunchControl = 3                /* launch control support available */
+ gestaltScrollingThrottle = 0					/* true if scrolling throttle on */
 };
 enum {
-    gestaltTempMemSupport = 4,              /* temp memory support */
-    gestaltRealTempMemory = 5,              /* temp memory handles are real */
-    gestaltTempMemTracked = 6,              /* temporary memory handles are tracked */
-    gestaltIPCSupport = 7,                  /* IPC support is present */
-    gestaltSysDebuggerSupport = 8,          /* system debugger support is present */
+ gestaltSquareMenuBar = 2,						/* true if menu bar is square */
 
-#define gestaltOSTable 'ostt'               /*  OS trap table base  */
-#define gestaltToolboxTable 'tbtt'          /*  OS trap table base  */
-#define gestaltExtToolboxTable 'xttt'       /* Extended Toolbox trap table base */
-#define gestaltLogicalPageSize 'pgsz'       /* logical page size */
-#define gestaltPowerMgrAttr 'powr'          /* power manager attributes */
+#define gestaltMMUType 'mmu '					/* mmu type */
 
-    gestaltPMgrExists = 0,
-    gestaltPMgrCPUIdle = 1,
-    gestaltPMgrSCC = 2,
-    gestaltPMgrSound = 3,
+ gestaltNoMMU = 0,								/* no MMU */
+ gestaltAMU = 1,								/* address management unit */
+ gestalt68851 = 2,								/* 68851 PMMU */
+ gestalt68030MMU = 3,							/* 68030 built-in MMU */
+ gestalt68040MMU = 4,							/* 68040 built-in MMU */
 
-#define gestaltPPCToolboxAttr 'ppc '        /* PPC toolbox attributes */
+#define gestaltStdNBPAttr 'nlup'				/* standard nbp attributes */
+
+ gestaltStdNBPPresent = 0,
+
+#define gestaltNotificationMgrAttr 'nmgr'		/* notification manager attributes */
+
+ gestaltNotificationPresent = 0,				/* notification manager exists */
+
+#define gestaltNuBusConnectors 'sltc'			/* bitmap of NuBus connectors*/
+#define gestaltOSAttr 'os  '					/* o/s attributes */
+
+ gestaltSysZoneGrowable = 0,					/* system heap is growable */
+ gestaltLaunchCanReturn = 1,					/* can return from launch */
+ gestaltLaunchFullFileSpec = 2,					/* can launch from full file spec */
+ gestaltLaunchControl = 3,						/* launch control support available */
+ gestaltTempMemSupport = 4,						/* temp memory support */
+ gestaltRealTempMemory = 5,						/* temp memory handles are real */
+ gestaltTempMemTracked = 6,						/* temporary memory handles are tracked */
+ gestaltIPCSupport = 7,							/* IPC support is present */
+ gestaltSysDebuggerSupport = 8,					/* system debugger support is present */
+
+#define gestaltOSTable 'ostt'					/*  OS trap table base  */
+#define gestaltToolboxTable 'tbtt'				/*  OS trap table base  */
+#define gestaltExtToolboxTable 'xttt'			/* Extended Toolbox trap table base */
+#define gestaltLogicalPageSize 'pgsz'			/* logical page size */
+#define gestaltPowerMgrAttr 'powr'				/* power manager attributes */
+
+ gestaltPMgrExists = 0,
+ gestaltPMgrCPUIdle = 1,
+ gestaltPMgrSCC = 2
+};
+enum {
+ gestaltPMgrSound = 3,
+
+#define gestaltPPCToolboxAttr 'ppc '			/* PPC toolbox attributes */
 
 /*
  * PPC will return the combination of following bit fields.
@@ -195,124 +210,131 @@ enum {
  * By default local real time delivery is supported as long as PPCInit has been called.*/
 
 
-    gestaltPPCToolboxPresent = 0x0000,      /* PPC Toolbox is present  Requires PPCInit to be called */
-    gestaltPPCSupportsRealTime = 0x1000,    /* PPC Supports real-time delivery */
-    gestaltPPCSupportsIncoming = 0x0001,    /* PPC will deny incoming network requests */
-    gestaltPPCSupportsOutGoing = 0x0002,    /* PPC will deny outgoing network requests */
+ gestaltPPCToolboxPresent = 0x0000,				/* PPC Toolbox is present  Requires PPCInit to be called */
+ gestaltPPCSupportsRealTime = 0x1000,			/* PPC Supports real-time delivery */
+ gestaltPPCSupportsIncoming = 0x0001,			/* PPC will deny incoming network requests */
+ gestaltPPCSupportsOutGoing = 0x0002,			/* PPC will deny outgoing network requests */
 
-#define gestaltProcessorType 'proc'         /* processor type */
+#define gestaltProcessorType 'proc'				/* processor type */
 
-    gestalt68000 = 1,
-    gestalt68010 = 2,
-    gestalt68020 = 3,
-    gestalt68030 = 4,
-    gestalt68040 = 5,
+ gestalt68000 = 1,
+ gestalt68010 = 2,
+ gestalt68020 = 3,
+ gestalt68030 = 4,
+ gestalt68040 = 5,
 
-#define gestaltParityAttr 'prty'            /* parity attributes */
+#define gestaltParityAttr 'prty'				/* parity attributes */
 
-    gestaltHasParityCapability = 0,         /* has ability to check parity */
-    gestaltParityEnabled = 1                /* parity checking enabled */
+ gestaltHasParityCapability = 0,				/* has ability to check parity */
+ gestaltParityEnabled = 1,						/* parity checking enabled */
+
+#define gestaltQuickdrawVersion 'qd  '			/* quickdraw version */
+
+ gestaltOriginalQD = 0x000,						/* original 1-bit QD */
+ gestalt8BitQD = 0x100,							/* 8-bit color QD */
+ gestalt32BitQD = 0x200,						/* 32-bit color QD */
+ gestalt32BitQD11 = 0x210,						/* 32-bit color QDv1.1 */
+ gestalt32BitQD12 = 0x220,						/* 32-bit color QDv1.2 */
+ gestalt32BitQD13 = 0x230,						/* 32-bit color QDv1.3 */
+
+#define gestaltQuickdrawFeatures 'qdrw'			/* quickdraw features */
+
+ gestaltHasColor = 0,							/* color quickdraw present */
+ gestaltHasDeepGWorlds = 1						/* GWorlds can be deeper than 1-bit */
+};
+enum {
+ gestaltHasDirectPixMaps = 2,					/* PixMaps can be direct (16 or 32 bit) */
+ gestaltHasGrayishTextOr = 3,					/* supports text mode grayishTextOr */
+
+#define gestaltPhysicalRAMSize 'ram '			/* physical RAM size */
+#define gestaltPopupAttr 'pop!'					/* popup cdef attributes */
+
+ gestaltPopupPresent = 0,
+
+#define gestaltResourceMgrAttr 'rsrc'			/* Resource Mgr attributes */
+
+ gestaltPartialRsrcs = 0,						/* True if partial resources exist */
+
+#define gestaltScriptMgrVersion 'scri'			/* Script Manager version number    <08/05/89 pke> */
+#define gestaltScriptCount 'scr#'				/* number of active script systems    <08/05/89 pke> */
+#define gestaltSerialAttr 'ser '				/* Serial attributes */
+
+ gestaltHasGPIaToDCDa = 0,						/* GPIa connected to DCDa*/
+ gestaltHasGPIaToRTxCa = 1,						/* GPIa connected to RTxCa clock input*/
+ gestaltHasGPIbToDCDb = 2,						/* GPIb connected to DCDb */
+
+#define gestaltSoundAttr 'snd '					/* sound attributes */
+
+ gestaltStereoCapability = 0,					/* sound hardware has stereo capability */
+ gestaltStereoMixing = 1,						/* stereo mixing on external speaker */
+ gestaltSoundIOMgrPresent = 3,					/* The Sound I/O Manager is present */
+ gestaltBuiltInSoundInput = 4,					/* built-in Sound Input hardware is present */
+ gestaltHasSoundInputDevice = 5,				/* Sound Input device available */
+
+#define gestaltStandardFileAttr 'stdf'			/* Standard File attributes */
+
+ gestaltStandardFile58 = 0,						/* True if selectors 5-8 (StandardPutFile-CustomGetFile) are supported */
+
+#define gestaltTextEditVersion 'te  '			/* TextEdit version number            <08/05/89 pke> */
+
+ gestaltTE1 = 1,								/* TextEdit in MacIIci ROM <8Aug89smb> */
+ gestaltTE2 = 2,								/* TextEdit with 6.0.4 Script Systems on MacIIci (Script bug fixes for MacIIci) <8Aug89smb> */
+ gestaltTE3 = 3,								/* TextEdit with 6.0.4 Script Systems all but MacIIci <8Aug89smb> */
+ gestaltTE4 = 4,								/* TextEdit in System 7.0 */
+ gestaltTE5 = 5,								/* TextWidthHook available in TextEdit */
+
+#define gestaltTermMgrAttr 'term'				/* terminal mgr attributes */
+
+ gestaltTermMgrPresent = 0,
+ gestaltTermMgrErrorString = 2
 };
 enum {
 
-#define gestaltQuickdrawVersion 'qd  '      /* quickdraw version */
+#define gestaltTimeMgrVersion 'tmgr'			/* time mgr version */
 
-    gestaltOriginalQD = 0x000,              /* original 1-bit QD */
-    gestalt8BitQD = 0x100,                  /* 8-bit color QD */
-    gestalt32BitQD = 0x200,                 /* 32-bit color QD */
-    gestalt32BitQD11 = 0x210,               /* 32-bit color QDv1.1 */
-    gestalt32BitQD12 = 0x220,               /* 32-bit color QDv1.2 */
-    gestalt32BitQD13 = 0x230,               /* 32-bit color QDv1.3 */
+ gestaltStandardTimeMgr = 1,					/* standard time mgr is present */
+ gestaltRevisedTimeMgr = 2,						/* revised time mgr is present */
+ gestaltExtendedTimeMgr = 3,					/* extended time mgr is present */
 
-#define gestaltQuickdrawFeatures 'qdrw'     /* quickdraw features */
+#define gestaltVMAttr 'vm  '					/* virtual memory attributes */
 
-    gestaltHasColor = 0,                    /* color quickdraw present */
-    gestaltHasDeepGWorlds = 1,              /* GWorlds can be deeper than 1-bit */
-    gestaltHasDirectPixMaps = 2,            /* PixMaps can be direct (16 or 32 bit) */
-    gestaltHasGrayishTextOr = 3,            /* supports text mode grayishTextOr */
-
-#define gestaltPhysicalRAMSize 'ram '       /* physical RAM size */
-#define gestaltPopupAttr 'pop!'             /* popup cdef attributes */
-
-    gestaltPopupPresent = 0,
-
-#define gestaltResourceMgrAttr 'rsrc'       /* Resource Mgr attributes */
-
-    gestaltPartialRsrcs = 0,                /* True if partial resources exist */
-
-#define gestaltScriptMgrVersion 'scri'      /* Script Manager version number    <08/05/89 pke> */
-#define gestaltScriptCount 'scr#'           /* number of active script systems    <08/05/89 pke> */
-#define gestaltSerialAttr 'ser '            /* Serial attributes */
-
-    gestaltHasGPIaToDCDa = 0,               /* GPIa connected to DCDa*/
-    gestaltHasGPIaToRTxCa = 1,              /* GPIa connected to RTxCa clock input*/
-    gestaltHasGPIbToDCDb = 2,               /* GPIb connected to DCDb */
-
-#define gestaltSoundAttr 'snd '             /* sound attributes */
-
-    gestaltStereoCapability = 0,            /* sound hardware has stereo capability */
-    gestaltStereoMixing = 1,                /* stereo mixing on external speaker */
-    gestaltSoundIOMgrPresent = 3,           /* The Sound I/O Manager is present */
-    gestaltBuiltInSoundInput = 4            /* built-in Sound Input hardware is present */
-};
-enum {
-    gestaltHasSoundInputDevice = 5,         /* Sound Input device available */
-
-#define gestaltStandardFileAttr 'stdf'      /* Standard File attributes */
-
-    gestaltStandardFile58 = 0,              /* True if selectors 5-8 (StandardPutFile-CustomGetFile) are supported */
-
-#define gestaltTextEditVersion 'te  '       /* TextEdit version number            <08/05/89 pke> */
-
-    gestaltTE1 = 1,                         /* TextEdit in MacIIci ROM <8Aug89smb> */
-    gestaltTE2 = 2,                         /* TextEdit with 6.0.4 Script Systems on MacIIci (Script bug fixes for MacIIci) <8Aug89smb> */
-    gestaltTE3 = 3,                         /* TextEdit with 6.0.4 Script Systems all but MacIIci <8Aug89smb> */
-    gestaltTE4 = 4,                         /* TextEdit in System 7.0 */
-    gestaltTE5 = 5,                         /* TextWidthHook available in TextEdit */
-
-#define gestaltTermMgrAttr 'term'           /* terminal mgr attributes */
-
-    gestaltTermMgrPresent = 0,
-
-#define gestaltTimeMgrVersion 'tmgr'        /* time mgr version */
-
-    gestaltStandardTimeMgr = 1,             /* standard time mgr is present */
-    gestaltRevisedTimeMgr = 2,              /* revised time mgr is present */
-    gestaltExtendedTimeMgr = 3,             /* extended time mgr is present */
-
-#define gestaltVMAttr 'vm  '                /* virtual memory attributes */
-
-    gestaltVMPresent = 0,                   /* true if virtual memory is present */
+ gestaltVMPresent = 0,							/* true if virtual memory is present */
 
 /*************************
  *    Info-only selectors
  ************************/
 
-#define gestaltMachineType 'mach'           /* machine type */
+#define gestaltMachineType 'mach'				/* machine type */
 
-    kMachineNameStrID = -16395,
-    gestaltClassic = 1,
-    gestaltMacXL = 2,
-    gestaltMac512KE = 3,
-    gestaltMacPlus = 4,
-    gestaltMacSE = 5,
-    gestaltMacII = 6,
-    gestaltMacIIx = 7
+ kMachineNameStrID = -16395,
+ gestaltClassic = 1,
+ gestaltMacXL = 2,
+ gestaltMac512KE = 3,
+ gestaltMacPlus = 4,
+ gestaltMacSE = 5,
+ gestaltMacII = 6,
+ gestaltMacIIx = 7,
+ gestaltMacIIcx = 8,
+ gestaltMacSE030 = 9,
+ gestaltPortable = 10,
+ gestaltMacIIci = 11,
+ gestaltMacIIfx = 13,
+ gestaltMacClassic = 17,
+ gestaltMacIIsi = 18,
+ gestaltMacLC = 19
 };
 enum {
-    gestaltMacIIcx = 8,
-    gestaltMacSE030 = 9,
-    gestaltPortable = 10,
-    gestaltMacIIci = 11,
-    gestaltMacIIfx = 13,
-    gestaltMacClassic = 17,
-    gestaltMacIIsi = 18,
-    gestaltMacLC = 19
+ gestaltQuadra900 = 20,
+ gestaltPowerBook170 = 21,
+ gestaltQuadra700 = 22,
+ gestaltClassicII = 23,
+ gestaltPowerBook100 = 24,
+ gestaltPowerBook140 = 25
 
-#define gestaltMachineIcon 'micn'           /* machine icon */
-#define gestaltROMSize 'rom '               /* rom size */
-#define gestaltROMVersion 'romv'            /* rom version */
-#define gestaltSystemVersion 'sysv'         /* system version*/
+#define gestaltMachineIcon 'micn'				/* machine icon */
+#define gestaltROMSize 'rom '					/* rom size */
+#define gestaltROMVersion 'romv'				/* rom version */
+#define gestaltSystemVersion 'sysv'				/* system version*/
 };
 
 #ifdef __cplusplus
@@ -321,7 +343,7 @@ extern "C" {
 #if SystemSevenOrLater
 #pragma parameter __D0 Gestalt(__D0,__A1)
 pascal OSErr Gestalt(OSType selector,long *response)
-    = {0xA1AD,0x2288}; 
+ = {0xA1AD,0x2288}; 
 #else
 pascal OSErr Gestalt(OSType selector,long *response);
 #endif

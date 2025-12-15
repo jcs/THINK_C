@@ -58,7 +58,9 @@ pascal Boolean SystemEvent(const EventRecord *theEvent)
     = 0xA9B2; 
 pascal void SystemMenu(long menuResult)
     = 0xA9B5; 
+#if !defined(__SC__) || !defined(THINK_C)
 short opendeskacc(char *deskAccName); 
+#endif
 #ifdef __cplusplus
 }
 #endif

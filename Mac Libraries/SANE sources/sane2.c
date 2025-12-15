@@ -77,6 +77,17 @@ classfloat(extended x)
 	return(n < 0 ? ~n : n - 1);
 }
 
+numclass
+classcomp(extended x)
+{
+	float xx;
+	short n;
+
+	fp68k(&x, &xx, FX2C);
+	fp68k(&xx, &n, FCLASSC);
+	return(n < 0 ? ~n : n - 1);
+}
+
 
 long
 signnum(extended x)

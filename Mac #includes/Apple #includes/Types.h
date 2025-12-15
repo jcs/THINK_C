@@ -1,12 +1,13 @@
+
 /************************************************************
 
-Created: Wednesday, January 23, 1991 at 11:57 AM
-    Types.h
-    C Interface to the Macintosh Libraries
+Created: Monday, December 2, 1991 at 4:27 PM
+ Types.h
+ C Interface to the Macintosh Libraries
 
 
-        Copyright Apple Computer, Inc.    1985-1990
-        All rights reserved.
+  Copyright Apple Computer, Inc. 1985-1991
+  All rights reserved.
 
 ************************************************************/
 
@@ -23,14 +24,22 @@ Created: Wednesday, January 23, 1991 at 11:57 AM
 	#define nil				NULL
 	
 	typedef struct { short man[4]; } comp;
-	typedef struct { short exp[1], man[4]; } extended80;
+	typedef struct { short exp[1], man[4]; } _extended80;
 	typedef struct { short exp[2], man[4]; } extended96;
-	typedef extended80 __extended;	//  <-- this line is magic
+	typedef _extended80 __extended;	//  <-- this line is magic
 	typedef __extended extended;
+	typedef __extended extended80;
 	
 	typedef void *ProcPtr;
 
-#endif // THINK_C
+#endif /* THINK_C */
+
+#if __SC__ && !defined(__STDC__) && defined(__cplusplus)
+
+	class __machdl HandleObject {};
+	class __pasobj PascalObject {};
+
+#endif /* __SC__ */
 
 
 #ifndef SystemSevenOrLater
@@ -40,23 +49,37 @@ Created: Wednesday, January 23, 1991 at 11:57 AM
 #ifndef SystemSixOrLater
 #define SystemSixOrLater SystemSevenOrLater
 #endif
+
 #ifndef NULL
 #define NULL 0
 #endif
-#if !THINK_C
+#ifndef nil
 #define nil 0
 #endif
 
-#define noErr 0         /*All is well*/
+#define noErr 0			/*All is well*/
 
 typedef unsigned char Byte;
 typedef char SignedByte;
 typedef char *Ptr;
-typedef Ptr *Handle;    /*  pointer to a master pointer */
-typedef long Fixed;     /* fixed point arithmatic type */
+typedef Ptr *Handle;	/*  pointer to a master pointer */
+
+typedef long Fixed;		/* fixed point arithmatic type */
 typedef Fixed *FixedPtr;
 typedef long Fract;
 typedef Fract *FractPtr;
+
+#if THINK_CPLUS
+#ifdef mc68881
+struct extended80 {
+	short w[5];
+};
+
+#else
+typedef extended extended80;
+
+#endif /* mc68881 */
+#endif /* THINK_CPLUS */
 
 enum {false,true};
 typedef unsigned char Boolean;
@@ -80,9 +103,9 @@ inline unsigned char & Length(StringPtr string) { return (*string); }
 
 typedef const unsigned char *ConstStr255Param;
 typedef ConstStr255Param ConstStr63Param,ConstStr32Param,ConstStr31Param,
-    ConstStr27Param,ConstStr15Param;
+ ConstStr27Param,ConstStr15Param;
 
-typedef short OSErr;    /* error code */
+typedef short OSErr;	/* error code */
 typedef unsigned long OSType;
 typedef OSType *OSTypePtr;
 typedef unsigned long ResType;
@@ -93,18 +116,18 @@ typedef short LangCode;
 
 
 struct Point {
-    short v;
-    short h;
+ short v;
+ short h;
 };
 
 typedef struct Point Point;
 typedef Point *PointPtr;
 
 struct Rect {
-    short top;
-    short left;
-    short bottom;
-    short right;
+ short top;
+ short left;
+ short bottom;
+ short right;
 };
 
 typedef struct Rect Rect;
@@ -115,16 +138,20 @@ typedef Rect *RectPtr;
 extern "C" {
 #endif
 pascal void Debugger(void)
-    = 0xA9FF; 
+ = 0xA9FF; 
 pascal void DebugStr(ConstStr255Param aStr)
-    = 0xABFF; 
+ = 0xABFF; 
+#if !defined(__SC__) || !defined(THINK_C)
 void debugstr(char *aStr); 
+#endif
 pascal void SysBreak(void)
-    = {0x303C,0xFE16,0xA9C9}; 
+ = {0x303C,0xFE16,0xA9C9}; 
 pascal void SysBreakStr(ConstStr255Param debugStr)
-    = {0x303C,0xFE15,0xA9C9}; 
+ = {0x303C,0xFE15,0xA9C9}; 
 pascal void SysBreakFunc(ConstStr255Param debugFunc)
-    = {0x303C,0xFE14,0xA9C9}; 
+ = {0x303C,0xFE14,0xA9C9}; 
+
+
 #ifdef __cplusplus
 }
 #endif

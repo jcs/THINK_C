@@ -94,6 +94,9 @@ enum {
 
 		/* ---------- high-level access ---------- */
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 void procentry(environment *);
 void procexit(environment);
@@ -116,6 +119,7 @@ extended nextfloat(extended, extended);
 numclass classextended(extended);
 numclass classdouble(extended);
 numclass classfloat(extended);
+numclass classcomp(extended);
 long signnum(extended);
 relop relation(extended, extended);
 extended copysign(extended, extended);
@@ -168,9 +172,13 @@ extended _elems1(short, extended);
 		/* ---------- low-level access ---------- */
 
 
-pascal void fp68k(...) = 0xA9EB;
-pascal void elems68k(...) = 0xA9EC;
-pascal void decstr68k(...) = 0xA9EE;
+pascal void fp68k(const void *,...) = 0xA9EB;
+pascal void elems68k(const void *,...) = 0xA9EC;
+pascal void decstr68k(const void *,...) = 0xA9EE;
+
+#ifdef __cplusplus
+}
+#endif
 
 enum {
 	

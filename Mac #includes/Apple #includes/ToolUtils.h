@@ -90,7 +90,9 @@ pascal Fixed SlopeFromAngle(short angle)
     = 0xA8BC; 
 pascal short AngleFromSlope(Fixed slope)
     = 0xA8C4; 
+#if !defined(__SC__) || !defined(THINK_C)
 StringHandle newstring(char *theString); 
+#endif
 pascal void SetString(StringHandle theString,ConstStr255Param strNew)
     = 0xA907; 
 pascal long DeltaPoint(Point ptA,Point ptB)
@@ -100,13 +102,17 @@ pascal StringHandle NewString(ConstStr255Param theString)
 pascal void ShieldCursor(const Rect *shieldRect,Point offsetPt)
     = 0xA855; 
 pascal void GetIndString(Str255 theString,short strListID,short index); 
+#if !defined(__SC__) || !defined(THINK_C)
 void getindstring(char *theString,short strListID,short index); 
+#endif
 pascal void ScreenRes(short *scrnHRes,short *scrnVRes)
     = {0x225F,0x32B8,0x0102,0x225F,0x32B8,0x0104}; 
 pascal void GetIndPattern(Pattern thePat,short patternListID,short index); 
+#if !defined(__SC__) || !defined(THINK_C)
 void setstring(StringHandle theString,char *strNew); 
 void shieldcursor(const Rect *shieldRect,Point *offsetPt); 
 long deltapoint(Point *ptA,Point *ptB); 
+#endif
 #ifdef __cplusplus
 }
 #endif

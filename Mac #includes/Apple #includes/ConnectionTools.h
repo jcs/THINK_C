@@ -1,119 +1,128 @@
-/*
-	File:		ConnectionTools.h
 
-	Contains:	C Interface to the Connection Manager Tools
+/************************************************************
 
-	Copyright:	© 1988-1990 by Apple Computer, Inc.
-				All rights reserved.
+Created: Wednesday, September 11, 1991 at 1:47 PM
+ ConnectionTools.h
+ C Interface to the Macintosh Libraries
 
-*/
+
+  Copyright Apple Computer, Inc. 1988-1991
+  All rights reserved
+
+************************************************************/
+
 
 #ifndef __CONNECTIONTOOLS__
 #define __CONNECTIONTOOLS__
 
 #ifndef __DIALOGS__
 #include <Dialogs.h>
-#endif	__DIALOGS__
+#endif
 
 #ifndef __CONNECTIONS__
 #include <Connections.h>
-#endif	__CONNECTIONS__
+#endif
+
+
+enum {
+
 
 /* messages for DefProc */
+ cmInitMsg = 0,
+ cmDisposeMsg = 1,
+ cmSuspendMsg = 2,
+ cmResumeMsg = 3,
+ cmMenuMsg = 4,
+ cmEventMsg = 5,
+ cmActivateMsg = 6,
+ cmDeactivateMsg = 7,
 
-#define cmInitMsg 			0
-#define cmDisposeMsg 		1
-#define cmSuspendMsg 		2
-#define cmResumeMsg 		3 
-#define cmMenuMsg 			4 
-#define	cmEventMsg			5
-#define cmActivateMsg 		6
-#define cmDeactivateMsg 	7
+ cmIdleMsg = 50,
+ cmResetMsg = 51,
+ cmAbortMsg = 52,
 
-#define cmIdleMsg 			50
-#define	cmResetMsg 			51
-#define cmAbortMsg 			52
+ cmReadMsg = 100,
+ cmWriteMsg = 101,
+ cmStatusMsg = 102,
+ cmListenMsg = 103,
+ cmAcceptMsg = 104,
+ cmCloseMsg = 105,
+ cmOpenMsg = 106,
+ cmBreakMsg = 107,
+ cmIOKillMsg = 108
+};
+enum {
+ cmEnvironsMsg = 109,
 
-#define cmReadMsg 			100
-#define cmWriteMsg 			101
-#define cmStatusMsg 		102
-#define cmListenMsg 		103
-#define cmAcceptMsg 		104
-#define cmCloseMsg 			105
-#define cmOpenMsg 			106
-#define cmBreakMsg 			107
-#define	cmIOKillMsg			108
-#define	cmEnvironsMsg 		109
+/* new connection tool messages for ctb 1.1 */
+ cmNewIOPBMsg = 110,
+ cmDisposeIOPBMsg = 111,
+ cmGetErrorStringMsg = 112,
+ cmPBReadMsg = 113,
+ cmPBWriteMsg = 114,
+ cmPBIOKillMsg = 115,
 
-/*	messages for validate DefProc	*/
+/*    messages for validate DefProc    */
+ cmValidateMsg = 0,
+ cmDefaultMsg = 1,
 
-#define cmValidateMsg	0
-#define cmDefaultMsg	1
-	
-	
-/*	messages for Setup DefProc	*/
+/*    messages for Setup DefProc    */
+ cmSpreflightMsg = 0,
+ cmSsetupMsg = 1,
+ cmSitemMsg = 2,
+ cmSfilterMsg = 3,
+ cmScleanupMsg = 4,
 
-#define cmSpreflightMsg	0
-#define cmSsetupMsg		1
-#define cmSitemMsg		2
-#define cmSfilterMsg	3
-#define cmScleanupMsg	4
-	
-	
-/*	messages for scripting defProc	*/
+/*    messages for scripting defProc    */
+ cmMgetMsg = 0,
+ cmMsetMsg = 1,
 
-#define cmMgetMsg		0
-#define cmMsetMsg		1
-	
+/*    messages for localization defProc    */
+ cmL2English = 0,
+ cmL2Intl = 1
 
-/*	messages for localization defProc	*/
+/*    private data constants */
 
-#define cmL2English		0
-#define cmL2Intl		1
+#define cdefType 'cdef'		/* main connection definition procedure    */
+#define cvalType 'cval'		/* validation definition procedure    */
+#define csetType 'cset'		/* connection setup definition procedure    */
+#define clocType 'cloc'		/* connection configuration localization defProc    */
+#define cscrType 'cscr'		/* connection scripting defProc interfaces    */
 
+#define cbndType 'cbnd'		/* bundle type for connection    */
+#define cverType 'vers'
+};
 
-/*	private data constants */
+struct CMDataBuffer {
+ Ptr thePtr;
+ long count;
+ CMChannel channel;
+ CMFlags flags;
+};
 
-#define cdefType	'cdef'		/* main connection definition procedure	*/
-#define cvalType	'cval'		/* validation definition procedure	*/
-#define csetType	'cset'		/* connection setup definition procedure	*/
-#define clocType	'cloc'		/* connection configuration localization defProc	*/
-#define cscrType	'cscr'		/* connection scripting defProc interfaces	*/
-
-#define cbndType	'cbnd'		/* bundle type for connection	*/
-#define cverType	'vers'	
-
+typedef struct CMDataBuffer CMDataBuffer;
+typedef CMDataBuffer *CMDataBufferPtr;
 
 struct CMCompletorRecord {
-	Boolean	async;
-	ProcPtr	completionRoutine;
+ Boolean async;
+ ProcPtr completionRoutine;
 };
 
 typedef struct CMCompletorRecord CMCompletorRecord;
-
 typedef CMCompletorRecord *CMCompletorPtr;
 
+/* Private Data Structure */
 
 struct CMSetupStruct {
-	DialogPtr theDialog;
-	short count;
-	Ptr theConfig;
-	short	procID;
+ DialogPtr theDialog;
+ short count;
+ Ptr theConfig;
+ short procID;				/* procID of the tool */
 };
 
 typedef struct CMSetupStruct CMSetupStruct;
-
 typedef CMSetupStruct *CMSetupPtr;
 
 
-struct CMDataBuffer {
-	Ptr		thePtr;
-	long	count;
-	CMChannel channel;
-	CMFlags	flags;
-};
-typedef struct CMDataBuffer CMDataBuffer;
 
-typedef CMDataBuffer *CMDataBufferPtr;
-
-#endif __CONNECTIONTOOLS__
+#endif

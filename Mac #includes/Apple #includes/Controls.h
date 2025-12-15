@@ -194,6 +194,7 @@ pascal Boolean GetAuxCtl(ControlHandle theControl,AuxCtlHandle *acHndl)
     = 0xAA44; 
 pascal short GetCVariant(ControlHandle theControl)
     = 0xA809; 
+#if !defined(__SC__) || !defined(THINK_C)
 void dragcontrol(ControlHandle theControl,Point *startPt,const Rect *limitRect,
     const Rect *slopRect,short axis); 
 ControlHandle newcontrol(WindowPtr theWindow,const Rect *boundsRect,char *title,
@@ -203,6 +204,7 @@ void getctitle(ControlHandle theControl,char *title);
 void setctitle(ControlHandle theControl,char *title); 
 short trackcontrol(ControlHandle theControl,Point *thePoint,ProcPtr actionProc); 
 short testcontrol(ControlHandle theControl,Point *thePt); 
+#endif
 #ifdef __cplusplus
 }
 #endif

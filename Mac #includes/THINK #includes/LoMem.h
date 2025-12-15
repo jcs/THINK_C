@@ -52,152 +52,179 @@
 #include <Windows.h>
 #endif
 
-
-short ApFontID : 0x984;
-Ptr ApplLimit : 0x130;
-THz ApplZone : 0x2AA;
-Handle AppPacks[] : 0xAB8;
-Handle AppParmHandle : 0xAEC;
-short AtMenuBottom : 0xA0C;
-AuxCtlHandle AuxCtlHead : 0xCD4;
-AuxWinHandle AuxWinHead : 0xCD0;
-
-short BootDrive : 0x210;
-Ptr BufPtr : 0x10C;
-
-long CaretTime : 0x2F4;
-char CPUFlag : 0x12F;
-Rect CrsrPin : 0x834;
-WindowPtr CurActivate : 0xA64;
-Str31 CurApName : 0x910;
-short CurApRefNum : 0x900;
-WindowPtr CurDeactive : 0xA68;
-long CurDirStore : 0x398;
-short CurJTOffset : 0x934;
-short CurMap : 0xA5A;
-short CurPageOption : 0x936;
-Ptr CurrentA5 : 0x904;
-Ptr CurStackBase : 0x908;
-
-StringHandle DAStrings[4] : 0xAA0;
-long DefltStack : 0x322;
-VCB *DefVCBPtr : 0x352;
-ProcPtr DeskHook : 0xA6C;
-Pattern DeskPattern : 0xA3C;
-GDHandle DeviceList : 0x8A8;
-long DoubleTime : 0x2F0;
-ProcPtr DragHook : 0x9F6;
-Pattern DragPattern : 0xA34;
-QHdr DrvQHdr : 0x308;
-short DSErrCode : 0xAF0;
-
-ProcPtr EjectNotify : 0x338;
-QHdr EventQueue : 0x14A;
-ProcPtr ExtStsDT[] : 0x2BE;
-
-Ptr FCBSPtr : 0x34E;
-Str15 FinderName : 0x2E0;
-HFSDefaults *FmtDefaults : 0x39E;
-char FractEnable : 0xBF4;
-char FScaleDisable : 0xA63;
-short FSFCBLen : 0x3F6;
-QHdr FSQHdr : 0x360;
-
-WindowPtr GhostWindow : 0xA84;
-RgnHandle GrayRgn : 0x9EE;
-
-Ptr HeapEnd : 0x114;
-char HiliteMode : 0x938;
-RGBColor HiliteRGB : 0xDA0;
-short HWCfgFlags : 0xB22;
-
-ProcPtr IAZNotify : 0x33C;
-Ptr IWM : 0x1E0;
-
-ProcPtr JGNEFilter : 0x29A;
-
-short KeyRepThresh : 0x190;
-short KeyThresh : 0x18E;
-ProcPtr Key1Trans : 0x29E;
-ProcPtr Key2Trans : 0x2A2;
-
-FamRec **LastFOND : 0xBC2;
-long Lo3Bytes : 0x31A;
-ProcPtr Lvl1DT[] : 0x192;
-ProcPtr Lvl2DT[] : 0x1B2;
-
-GDHandle MainDevice : 0x8A4;
-short MBarEnable : 0xA20;
-short MBarHeight : 0xBAA;
-ProcPtr MBarHook : 0xA2C;
-short MemErr : 0x220;
-Ptr MemTop : 0x108;
-MCTableHandle MenuCInfo : 0xD50;
-long MenuDisable : 0xB54;
-short MenuFlash : 0xA24;
-Handle MenuList : 0xA1C;
-ProcPtr MenuHook : 0xA30;
-long MinStack : 0x31E;
-
-short PaintWhite : 0x9DC;
-short PrintErr : 0x944;
-
-char QDExist : 0x8F3;
-
-Ptr RAMBase : 0x2B2;
-short ResErr : 0xA60;
-ProcPtr ResErrProc : 0xAF2;
-Boolean ResLoad : 0xA5E;
-ProcPtr ResumeProc : 0xA8C;
-long RndSeed : 0x156;
-Ptr ROMBase : 0x2AE;
-short RomMapInsert : 0xB9E;
-short ROM85 : 0x28E;
-
-short SaveUpdate : 0x9DA;
-RgnHandle SaveVisRgn : 0x9F2;
-Ptr SCCRd : 0x1D8;
-Ptr SCCWr : 0x1DC;
-ScrapStuff ScrapInfo : 0x960;
-char ScrDmpEnb : 0x2F8;
-short ScreenRow : 0x106;
-short ScrHRes : 0x104;
-Ptr ScrnBase : 0x824;
-short ScrVRes : 0x102;
-char SdVolume : 0x260;
-char SEvtEnb : 0x15C;
-short SFSaveDisk : 0x214;
-short SysEvtMask : 0x144;
-short SysMap : 0xA58;
-Handle SysMapHndl : 0xA54;
-SysParmType SysParam : 0x1F8;
-unsigned char SysResName[20] : 0xAD8;
-short SysVersion : 0x15A;
-THz SysZone : 0x2A6;
-
-Handle TEScrpHandle : 0xAB4;
-short TEScrpLength : 0xAB0;
-GDHandle TheGDevice : 0xCC8;
-short TheMenu : 0xA26;
-THz TheZone : 0x118;
-volatile long Ticks : 0x16A;
-volatile long Time : 0x20C;
-volatile long TimeLM : 0x20C;
-Handle TopMapHndl : 0xA50;
-short TopMenuItem : 0xA0A;
-
-short UnitNtryCnt : 0x1D2;
-DCtlHandle *UTableBase : 0x11C;
-
-volatile QHdr VBLQueue : 0x160;
-QHdr VCBQHdr : 0x356;
-Ptr VIA : 0x1D4;
-
-WidthTable **WidthTabHandle : 0xB2A;
-WindowPeek WindowList : 0x9D6;
-CGrafPtr WMgrCPort : 0xD2C;
-GrafPtr WMgrPort : 0x9DE;
-char WWExist : 0x8F2;
+#ifdef THINK_C
+	#define	Declare_LoMem(type, name, address)	type (name) : (address)
+#elif defined(THINK_CPLUS)
+	#define Declare_LoMem(type, name, address)	static type &(name) = *(type *) (address)
+#else
+	#error LoMem requires either C++ or THINK C
+#endif
 
 
-#endif // __LOMEM__
+Declare_LoMem(short, ApFontID, 0x984);
+Declare_LoMem(Ptr, ApplLimit, 0x130);
+Declare_LoMem(THz, ApplZone, 0x2AA);
+#ifdef THINK_C
+	Handle AppPacks[] : 0xAB8;
+#endif
+Declare_LoMem(Handle, AppParmHandle, 0xAEC);
+Declare_LoMem(short, AtMenuBottom, 0xA0C);
+Declare_LoMem(AuxCtlHandle, AuxCtlHead, 0xCD4);
+Declare_LoMem(AuxWinHandle, AuxWinHead, 0xCD0);
+
+Declare_LoMem(short, BootDrive, 0x210);
+Declare_LoMem(Ptr, BufPtr, 0x10C);
+
+Declare_LoMem(long, CaretTime, 0x2F4);
+Declare_LoMem(char, CPUFlag, 0x12F);
+Declare_LoMem(Rect, CrsrPin, 0x834);
+Declare_LoMem(WindowPtr, CurActivate, 0xA64);
+#ifdef THINK_C
+	Declare_LoMem(Str31, CurApName, 0x910);
+#endif
+Declare_LoMem(short, CurApRefNum, 0x900);
+Declare_LoMem(WindowPtr, CurDeactive, 0xA68);
+Declare_LoMem(long, CurDirStore, 0x398);
+Declare_LoMem(short, CurJTOffset, 0x934);
+Declare_LoMem(short, CurMap, 0xA5A);
+Declare_LoMem(short, CurPageOption, 0x936);
+Declare_LoMem(Ptr, CurrentA5, 0x904);
+Declare_LoMem(Ptr, CurStackBase, 0x908);
+
+#ifdef THINK_C
+	StringHandle DAStrings[4] : 0xAA0;
+#endif
+Declare_LoMem(long, DefltStack, 0x322);
+Declare_LoMem(VCB *, DefVCBPtr, 0x352);
+Declare_LoMem(ProcPtr, DeskHook, 0xA6C);
+#ifdef THINK_C
+	Declare_LoMem(Pattern, DeskPattern, 0xA3C);
+#endif
+Declare_LoMem(GDHandle, DeviceList, 0x8A8);
+Declare_LoMem(long, DoubleTime, 0x2F0);
+Declare_LoMem(ProcPtr, DragHook, 0x9F6);
+#ifdef THINK_C
+	Declare_LoMem(Pattern, DragPattern, 0xA34);
+#endif
+Declare_LoMem(QHdr, DrvQHdr, 0x308);
+Declare_LoMem(short, DSErrCode, 0xAF0);
+
+Declare_LoMem(ProcPtr, EjectNotify, 0x338);
+Declare_LoMem(QHdr, EventQueue, 0x14A);
+#ifdef THINK_C
+	ProcPtr ExtStsDT[] : 0x2BE;
+#endif
+
+Declare_LoMem(Ptr, FCBSPtr, 0x34E);
+#ifdef THINK_C
+	Declare_LoMem(Str15, FinderName, 0x2E0);
+#endif
+Declare_LoMem(HFSDefaults *, FmtDefaults, 0x39E);
+Declare_LoMem(char, FractEnable, 0xBF4);
+Declare_LoMem(char, FScaleDisable, 0xA63);
+Declare_LoMem(short, FSFCBLen, 0x3F6);
+Declare_LoMem(QHdr, FSQHdr, 0x360);
+
+Declare_LoMem(WindowPtr, GhostWindow, 0xA84);
+Declare_LoMem(RgnHandle, GrayRgn, 0x9EE);
+
+Declare_LoMem(Ptr, HeapEnd, 0x114);
+Declare_LoMem(char, HiliteMode, 0x938);
+Declare_LoMem(RGBColor, HiliteRGB, 0xDA0);
+Declare_LoMem(short, HWCfgFlags, 0xB22);
+
+Declare_LoMem(ProcPtr, IAZNotify, 0x33C);
+Declare_LoMem(Ptr, IWM, 0x1E0);
+
+Declare_LoMem(ProcPtr, JGNEFilter, 0x29A);
+
+Declare_LoMem(short, KeyRepThresh, 0x190);
+Declare_LoMem(short, KeyThresh, 0x18E);
+Declare_LoMem(ProcPtr, Key1Trans, 0x29E);
+Declare_LoMem(ProcPtr, Key2Trans, 0x2A2);
+
+Declare_LoMem(FamRec **, LastFOND, 0xBC2);
+Declare_LoMem(long, Lo3Bytes, 0x31A);
+#ifdef THINK_C
+	ProcPtr Lvl1DT[] : 0x192;
+	ProcPtr Lvl2DT[] : 0x1B2;
+#endif
+
+Declare_LoMem(GDHandle, MainDevice, 0x8A4);
+Declare_LoMem(short, MBarEnable, 0xA20);
+Declare_LoMem(short, MBarHeight, 0xBAA);
+Declare_LoMem(ProcPtr, MBarHook, 0xA2C);
+Declare_LoMem(short, MemErr, 0x220);
+Declare_LoMem(Ptr, MemTop, 0x108);
+Declare_LoMem(MCTableHandle, MenuCInfo, 0xD50);
+Declare_LoMem(long, MenuDisable, 0xB54);
+Declare_LoMem(short, MenuFlash, 0xA24);
+Declare_LoMem(Handle, MenuList, 0xA1C);
+Declare_LoMem(ProcPtr, MenuHook, 0xA30);
+Declare_LoMem(long, MinStack, 0x31E);
+
+Declare_LoMem(short, PaintWhite, 0x9DC);
+Declare_LoMem(short, PrintErr, 0x944);
+
+Declare_LoMem(char, QDExist, 0x8F3);
+
+Declare_LoMem(Ptr, RAMBase, 0x2B2);
+Declare_LoMem(short, ResErr, 0xA60);
+Declare_LoMem(ProcPtr, ResErrProc, 0xAF2);
+Declare_LoMem(Boolean, ResLoad, 0xA5E);
+Declare_LoMem(ProcPtr, ResumeProc, 0xA8C);
+Declare_LoMem(long, RndSeed, 0x156);
+Declare_LoMem(Ptr, ROMBase, 0x2AE);
+Declare_LoMem(short, RomMapInsert, 0xB9E);
+Declare_LoMem(short, ROM85, 0x28E);
+
+Declare_LoMem(short, SaveUpdate, 0x9DA);
+Declare_LoMem(RgnHandle, SaveVisRgn, 0x9F2);
+Declare_LoMem(Ptr, SCCRd, 0x1D8);
+Declare_LoMem(Ptr, SCCWr, 0x1DC);
+Declare_LoMem(ScrapStuff, ScrapInfo, 0x960);
+Declare_LoMem(char, ScrDmpEnb, 0x2F8);
+Declare_LoMem(short, ScreenRow, 0x106);
+Declare_LoMem(short, ScrHRes, 0x104);
+Declare_LoMem(Ptr, ScrnBase, 0x824);
+Declare_LoMem(short, ScrVRes, 0x102);
+Declare_LoMem(char, SdVolume, 0x260);
+Declare_LoMem(char, SEvtEnb, 0x15C);
+Declare_LoMem(short, SFSaveDisk, 0x214);
+Declare_LoMem(short, SysEvtMask, 0x144);
+Declare_LoMem(short, SysMap, 0xA58);
+Declare_LoMem(Handle, SysMapHndl, 0xA54);
+Declare_LoMem(SysParmType, SysParam, 0x1F8);
+#ifdef THINK_C
+	unsigned char SysResName[20] : 0xAD8;
+#endif
+Declare_LoMem(short, SysVersion, 0x15A);
+Declare_LoMem(THz, SysZone, 0x2A6);
+
+Declare_LoMem(Handle, TEScrpHandle, 0xAB4);
+Declare_LoMem(short, TEScrpLength, 0xAB0);
+Declare_LoMem(GDHandle, TheGDevice, 0xCC8);
+Declare_LoMem(short, TheMenu, 0xA26);
+Declare_LoMem(THz, TheZone, 0x118);
+Declare_LoMem(volatile long, Ticks, 0x16A);
+Declare_LoMem(volatile long, Time, 0x20C);
+Declare_LoMem(volatile long, TimeLM, 0x20C);
+Declare_LoMem(Handle, TopMapHndl, 0xA50);
+Declare_LoMem(short, TopMenuItem, 0xA0A);
+
+Declare_LoMem(short, UnitNtryCnt, 0x1D2);
+Declare_LoMem(DCtlHandle *,UTableBase, 0x11C);
+
+Declare_LoMem(volatile QHdr, VBLQueue, 0x160);
+Declare_LoMem(QHdr, VCBQHdr, 0x356);
+Declare_LoMem(Ptr, VIA, 0x1D4);
+
+Declare_LoMem(WidthTable **, WidthTabHandle, 0xB2A);
+Declare_LoMem(WindowPeek, WindowList, 0x9D6);
+Declare_LoMem(CGrafPtr, WMgrCPort, 0xD2C);
+Declare_LoMem(GrafPtr, WMgrPort, 0x9DE);
+Declare_LoMem(char, WWExist, 0x8F2);
+
+#undef Declare_LoMem
+
+#endif /* __LOMEM__ */

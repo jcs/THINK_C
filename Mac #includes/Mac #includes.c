@@ -9,8 +9,6 @@
  *  There are some conflicts and order dependencies among the various
  *  headers:
  *
- *	¥	<Printing.h> and <PrintTraps.h> cannot both be included.
- *
  *	¥	<LoMem.h> and <SysEqu.h> cannot both be included.
  *
  *	¥	<asm.h> and <Traps.h>, if both are included, must appear
@@ -34,14 +32,24 @@
  *  the "SIMPLIFY_PROTOTYPES" macro, below, to control whether full
  *  prototypes are retained.)
  *
+ *	Note that none of the foregoing applies to Symantec C++, nor to 
+ *	Symantec C/C++ for MPW. This file is #included by the source for
+ *	MacHeaders++, the precompiled header for Symantec C++. If a compiler
+ *	other than THINK C precompiles this file, asm.h and LoMem.h are
+ *	#if'd out. If an MPW-hosted compiler precompiles this file, BDC.h
+ *	and pascal.h are #if'd out.
+ *
  */
 
+#ifndef _H_MacHeaders
 #define _H_MacHeaders
 
 
+#ifndef __SC__
+
 // set this to 0 (zero) to retain full prototypes
 // set this to 1 (one) for "simplified" prototypes
-#define SIMPLIFY_PROTOTYPES		1
+#define SIMPLIFY_PROTOTYPES		0
 
 
 // prototype checking level
@@ -57,12 +65,33 @@
 	#pragma options(check_ptrs)
 #endif
 
+#endif
+
+// ActionAtomIntf
+	#if 0
+		#include <ActionAtomIntf.h>
+	#endif
 
 // ADSP
 	#if 0
 		#include <ADSP.h>
 	#endif
 
+// AEObjects
+	#if 0
+		#include <AEObjects.h>
+	#endif
+	
+// AEPackObject
+	#if 0
+		#include <AEPackObject.h>
+	#endif
+
+// AERegistry
+	#if 0
+		#include <AERegistry.h>
+	#endif
+	
 // AIFF
 	#if 0
 		#include <AIFF.h>
@@ -116,6 +145,11 @@
 // CommResources
 	#if 0
 		#include <CommResources.h>
+	#endif
+
+// Components
+	#if 0
+		#include <Components.h>
 	#endif
 
 // Connections
@@ -258,6 +292,16 @@
 		#include <Icons.h>
 	#endif
 
+// ImageCodec
+	#if 0
+		#include <ImageCodec.h>
+	#endif
+
+// ImageCompression
+	#if 0
+		#include <ImageCompression.h>
+	#endif
+	
 // Language
 	#if 0
 		#include <Language.h>
@@ -266,6 +310,11 @@
 // Lists
 	#if 1
 		#include <Lists.h>
+	#endif
+
+// MediaHandlers
+	#if 0
+		#include <MediaHandlers.h>
 	#endif
 
 // Memory
@@ -283,6 +332,16 @@
 		#include <MIDI.h>
 	#endif
 
+// Movies
+	#if 0
+		#include <Movies.h>
+	#endif
+
+// MoviesFormat
+	#if 0
+		#include <MoviesFormat.h>
+	#endif
+		
 // Notification
 	#if 1
 		#include <Notification.h>
@@ -339,7 +398,7 @@
 	#endif
 
 // PrintTraps
-	#if 0
+	#if 1
 		#include <PrintTraps.h>
 	#endif
 
@@ -358,6 +417,11 @@
 		#include <Quickdraw.h>
 	#endif
 
+// QuickTimeComponents
+	#if 0
+		#include <QuickTimeComponents.h>
+	#endif
+	
 // Resources
 	#if 1
 		#include <Resources.h>
@@ -489,12 +553,18 @@
 	#endif
 
 // asm.h
+#ifdef THINK_C
 	#if 1
 		#include <asm.h>
 	#endif
+#else
+	#if 0
+		#include <asm.h>
+	#endif
+#endif
 
 // LoMem
-	#if 1
+	#if 1 && !defined(__cplusplus)
 		#include <LoMem.h>
 	#endif
 
@@ -509,6 +579,8 @@
 	#endif
 
 
+#ifndef __SC__
+
 // restore "Check Pointer Types" to previous setting
 #if SIMPLIFY_PROTOTYPES
 	#pragma options(check_ptrs)
@@ -516,3 +588,6 @@
 	#pragma options(!check_ptrs)
 #endif
 #undef SIMPLIFY_PROTOTYPES
+
+#endif
+#endif

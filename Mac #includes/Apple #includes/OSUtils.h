@@ -218,9 +218,13 @@ pascal void SetToolboxTrapAddress(long trapAddr,short trapNum)
 pascal OSErr WriteParam(void); 
 pascal Boolean EqualString(ConstStr255Param str1,ConstStr255Param str2,
     Boolean caseSens,Boolean diacSens); 
+#if !defined(__SC__) || !defined(THINK_C)
 Boolean equalstring(char *str1,char *str2,Boolean caseSens,Boolean diacSens); 
+#endif
 pascal void UprString(Str255 theString,Boolean diacSens); 
+#if !defined(__SC__) || !defined(THINK_C)
 void uprstring(char *theString,Boolean diacSens); 
+#endif
 #pragma parameter Enqueue(__A0,__A1)
 pascal void Enqueue(QElemPtr qElement,QHdrPtr qHeader)
     = 0xA96F; 
@@ -235,7 +239,9 @@ long SetA5(long newA5)
 pascal void Environs(short *rom,short *machine); 
 pascal short RelString(ConstStr255Param str1,ConstStr255Param str2,Boolean caseSens,
     Boolean diacSens); 
+#if !defined(__SC__) || !defined(THINK_C)
 short relstring(char *str1,char *str2,Boolean caseSens,Boolean diacSens); 
+#endif
 pascal OSErr HandToHand(Handle *theHndl); 
 #pragma parameter __D0 PtrToXHand(__A0,__A1,__D0)
 pascal OSErr PtrToXHand(const void *srcPtr,Handle dstHndl,long size)

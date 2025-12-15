@@ -71,7 +71,7 @@ enum {
     stretchPix = 1 << stretchPixBit,
     ditherPix = 1 << ditherPixBit,
     gwFlagErr = 1 << gwFlagErrBit
-#endif // THINK_C
+#endif
     };
 
 typedef unsigned long GWorldFlags;

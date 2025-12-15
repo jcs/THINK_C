@@ -5,13 +5,9 @@ Created: Thursday, September 7, 1989 at 8:55 PM
 	C Interface to the Macintosh Libraries
 
 
-	Copyright Apple Computer, Inc.	1985-1990
+	Copyright Apple Computer, Inc.	1985-1991
 	All rights reserved
 
-CHANGE LOG:
-	19 Oct 90  JPO  Made Frac2x, Fix2x, X2Fix, and X2Frac
-					  in-line trap calls in non-mc68881 mode.
-					  
 ************************************************************/
 
 

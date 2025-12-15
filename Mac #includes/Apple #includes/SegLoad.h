@@ -47,7 +47,9 @@ pascal void GetAppParms(Str255 apName,short *apRefNum,Handle *apParam)
 pascal void CountAppFiles(short *message,short *count); 
 pascal void GetAppFiles(short index,AppFile *theFile); 
 pascal void ClrAppFiles(short index); 
+#if !defined(__SC__) || !defined(THINK_C)
 void getappparms(char *apName,short *apRefNum,Handle *apParam); 
+#endif
 #ifdef __cplusplus
 }
 #endif

@@ -28,6 +28,10 @@
 #include <Quickdraw.h>
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 	/*  SystemEdit arguments  */
 
@@ -112,5 +116,9 @@ void UnloadA4Seg(void *);
 
 #define GetMBarHeight() (* (short*) 0x0BAA)
 
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif // __THINK__

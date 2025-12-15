@@ -261,8 +261,10 @@ pascal Boolean GetPreserveGlyph(void)
     = {0x700B,0xA854}; 
 pascal OSErr FlushFonts(void)
     = {0x700C,0xA854}; 
+#if !defined(__SC__) || !defined(THINK_C)
 void getfnum(char *theName,short *familyID); 
 void getfontname(short familyID,char *theName); 
+#endif
 #ifdef __cplusplus
 }
 #endif

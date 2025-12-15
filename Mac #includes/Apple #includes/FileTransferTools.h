@@ -1,12 +1,16 @@
-/*
-	File:		FileTransferTools.h
 
-	Contains:	C Interface to the File Transfer Manager Tools
+/************************************************************
 
-	Copyright:	© 1988-1990 by Apple Computer, Inc.
-				All rights reserved.
+Created: Thursday, September 12, 1991 at 9:51 AM
+ FileTransferTools.h
+ C Interface to the Macintosh Libraries
 
-*/
+
+  Copyright Apple Computer, Inc. 1988-1991
+  All rights reserved
+
+************************************************************/
+
 
 #ifndef __FILETRANSFERTOOLS__
 #define __FILETRANSFERTOOLS__
@@ -17,65 +21,73 @@
 
 #ifndef __FILETRANSFERS__
 #include <FileTransfers.h>
-#endif	__FILETRANSFERS__
+#endif
 
-/* messages */
+
+enum {
+
+
 /* Control */
-#define		ftInitMsg		0
-#define		ftDisposeMsg	1
-#define		ftSuspendMsg	2
-#define		ftResumeMsg		3
-#define		ftMenuMsg		4
-#define		ftEventMsg		5
-#define 	ftActivateMsg 	6
-#define 	ftDeactivateMsg 7
-#define		ftGetErrorStringMsg 8
+ ftInitMsg = 0,
+ ftDisposeMsg = 1,
+ ftSuspendMsg = 2,
+ ftResumeMsg = 3,
+ ftMenuMsg = 4,
+ ftEventMsg = 5,
+ ftActivateMsg = 6,
+ ftDeactivateMsg = 7,
+ ftGetErrorStringMsg = 8,
 
-#define		ftAbortMsg		52
+ ftAbortMsg = 52,
 
-#define		ftStartMsg		100
-#define		ftExecMsg		102
- 
+ ftStartMsg = 100,
+ ftExecMsg = 102,
+ ftSendMsg = 103,
+ ftReceiveMsg = 104,
+
 /*Setup */
-#define		ftSpreflightMsg		0
-#define		ftSsetupMsg			1
-#define		ftSitemMsg			2
-#define		ftSfilterMsg		3
-#define		ftScleanupMsg		4
+ ftSpreflightMsg = 0,
+ ftSsetupMsg = 1,
+ ftSitemMsg = 2,
+ ftSfilterMsg = 3,
+ ftScleanupMsg = 4,
 
 /* validate */
-#define		ftValidateMsg		0
-#define		ftDefaultMsg		1
+ ftValidateMsg = 0
+};
+enum {
+ ftDefaultMsg = 1,
 
 /* scripting */
-#define		ftMgetMsg			0
-#define		ftMsetMsg			1
+ ftMgetMsg = 0,
+ ftMsetMsg = 1,
 
 /* localization */
-#define		ftL2English			0
-#define		ftL2Intl			1
+ ftL2English = 0,
+ ftL2Intl = 1
 
 /* DEFs */
-#define		fdefType		'fdef'
-#define		fsetType		'fset'
-#define		fvalType		'fval'
-#define		flocType		'floc'
-#define		fscrType		'fscr'
 
-#define		fbndType		'fbnd'
-#define		fverType		'vers'
+#define fdefType 'fdef'
+#define fsetType 'fset'
+#define fvalType 'fval'
+#define flocType 'floc'
+#define fscrType 'fscr'
 
+#define fbndType 'fbnd'
+#define fverType 'vers'
+};
 
-struct FTSetupStruct
-{
-	DialogPtr	theDialog;			/* the dialog form the application */
-	short		count;				/* first appended item */
-	Ptr			theConfig;			/* the config record to setup */
-	short		procID;				/* procID of the tool */
+struct FTSetupStruct {
+ DialogPtr theDialog;	/* the dialog form the application */
+ short count;			/* first appended item */
+ Ptr theConfig;			/* the config record to setup */
+ short procID;			/* procID of the tool */
 };
 
 typedef struct FTSetupStruct FTSetupStruct;
+typedef FTSetupStruct *FTSetupPtr;
 
-typedef FTSetupStruct *FTSetupPtr;	
-	
-#endif __FILETRANSFERTOOLS__
+
+
+#endif

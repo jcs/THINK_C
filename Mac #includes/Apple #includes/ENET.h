@@ -1,12 +1,13 @@
+
 /************************************************************
 
-Created: Thursday, October 4, 1990 at 8:00 AM
-	ENET.h
-	C Interface to the Macintosh Libraries
+Created: Thursday, September 12, 1991 at 2:56 PM
+ ENET.h
+ C Interface to the Macintosh Libraries
 
 
-	Copyright Apple Computer, Inc. 1989-1990
-	All rights reserved
+  Copyright Apple Computer, Inc. 1990-1991
+  All rights reserved
 
 ************************************************************/
 
@@ -22,53 +23,62 @@ Created: Thursday, October 4, 1990 at 8:00 AM
 #include <OSUtils.h>
 #endif
 
-#define ENetSetGeneral 253		 /*Set "general" mode*/
-#define ENetGetInfo 252			 /*Get info*/
-#define ENetRdCancel 251		 /*Cancel read*/
-#define ENetRead 250			 /*Read*/
-#define ENetWrite 249			 /*Write*/
-#define ENetDetachPH 248		 /*Detach protocol handler*/
-#define ENetAttachPH 247		 /*Attach protocol handler*/
-#define ENetAddMulti 246		 /*Add a multicast address*/
-#define ENetDelMulti 245		 /*Delete a multicast address*/
 
-#define eLenErr -92            /*Length error ddpLenErr*/
-#define eMultiErr -91          /*Multicast address error ddpSktErr*/
+enum {
 
-#define EAddrRType 'eadr'      /*Alternate address resource type*/
+ ENetSetGeneral = 253,		/*Set "general" mode*/
+ ENetGetInfo = 252,			/*Get info*/
+ ENetRdCancel = 251,		/*Cancel read*/
+ ENetRead = 250,			/*Read*/
+ ENetWrite = 249,			/*Write*/
+ ENetDetachPH = 248,		/*Detach protocol handler*/
+ ENetAttachPH = 247,		/*Attach protocol handler*/
+ ENetAddMulti = 246,		/*Add a multicast address*/
+ ENetDelMulti = 245,		/*Delete a multicast address*/
 
+ eLenErr = -92,				/*Length error ddpLenErr*/
+ eMultiErr = -91			/*Multicast address error ddpSktErr*/
+
+
+#define EAddrRType 'eadr'	/*Alternate address resource type*/
+};
 
 #define EParamHeader \
-	QElem *qLink;				/*next queue entry*/\
-	short qType;				/*queue type*/\
-	short ioTrap;				/*routine trap*/\
-	Ptr ioCmdAddr;				/*routine address*/\
-	ProcPtr ioCompletion;		/*completion routine*/\
-	OSErr ioResult; 			/*result code*/\
-	StringPtr ioNamePtr;		/*->filename*/\
-	short ioVRefNum;			/*volume reference or drive number*/\
-	short ioRefNum; 			/*driver reference number*/\
-	short csCode;				/*Call command code*/
+ QElem *qLink;				/*General EParams*/\
+ short qType;				/*queue type*/\
+ short ioTrap;				/*routine trap*/\
+ Ptr ioCmdAddr;				/*routine address*/\
+ ProcPtr ioCompletion;		/*completion routine*/\
+ OSErr ioResult;			/*result code*/\
+ StringPtr ioNamePtr;		/*->filename*/\
+ short ioVRefNum;			/*volume reference or drive number*/\
+ short ioRefNum;			/*driver reference number*/\
+ short csCode;				/*Call command code*/
 
-typedef struct {
-	EParamHeader					/*General EParams*/
-	short eProtType;					/*Ethernet protocol type*/
-	Ptr ePointer;
-	short eBuffSize;					/*buffer size*/
-	short eDataSize;					/*number of bytes read*/
-}EParamMisc1;
 
-typedef struct {
-	EParamHeader
-	EParamMisc1 EParms1;		
-	char eMultiAddr[5];					/*Multicast Address*/
-}EParamMisc2;
+struct EParamMisc1 {
+ EParamHeader 				/*General EParams*/
+ short eProtType;			/*Ethernet protocol type*/
+ Ptr ePointer;
+ short eBuffSize;			/*buffer size*/
+ short eDataSize;			/*number of bytes read*/
+};
 
-typedef union {
-	EParamMisc1 EParms1;		
-	EParamMisc2 EParms2;		
-}EParamBlock;
+typedef struct EParamMisc1 EParamMisc1;
 
+struct EParamMisc2 {
+ EParamMisc1 EParms1;
+ char eMultiAddr[6];		/*Multicast Address*/
+};
+
+typedef struct EParamMisc2 EParamMisc2;
+
+union EParamBlock {
+ EParamMisc1 EParms1;
+ EParamMisc2 EParms2;
+};
+
+typedef union EParamBlock EParamBlock;
 typedef EParamBlock *EParamBlkPtr;
 
 
@@ -76,15 +86,14 @@ typedef EParamBlock *EParamBlkPtr;
 extern "C" {
 #endif
 pascal OSErr EWrite(EParamBlkPtr thePBptr,Boolean async); 
-pascal OSErr EAttachPH(EParamBlkPtr thePBptr,Boolean async);
+pascal OSErr EAttachPH(EParamBlkPtr thePBptr,Boolean async); 
 pascal OSErr EDetachPH(EParamBlkPtr thePBptr,Boolean async); 
 pascal OSErr ERead(EParamBlkPtr thePBptr,Boolean async); 
-pascal OSErr ERdCancel(EParamBlkPtr thePBptr,Boolean async);
-pascal OSErr EGetInfo(EParamBlkPtr thePBptr,Boolean async);
-pascal OSErr ESetGeneral(EParamBlkPtr thePBptr,Boolean async);
-pascal OSErr EAddMulti(EParamBlkPtr thePBptr,Boolean async);
-pascal OSErr EDelMulti(EParamBlkPtr thePBptr,Boolean async);
-
+pascal OSErr ERdCancel(EParamBlkPtr thePBptr,Boolean async); 
+pascal OSErr EGetInfo(EParamBlkPtr thePBptr,Boolean async); 
+pascal OSErr ESetGeneral(EParamBlkPtr thePBptr,Boolean async); 
+pascal OSErr EAddMulti(EParamBlkPtr thePBptr,Boolean async); 
+pascal OSErr EDelMulti(EParamBlkPtr thePBptr,Boolean async); 
 #ifdef __cplusplus
 }
 #endif

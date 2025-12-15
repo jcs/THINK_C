@@ -175,12 +175,14 @@ pascal MCEntryPtr GetMCEntry(short menuID,short menuItem)
     = 0xAA64; 
 pascal void SetMCEntries(short numEntries,MCTablePtr menuCEntries)
     = 0xAA65; 
+#if !defined(__SC__) || !defined(THINK_C)
 MenuHandle newmenu(short menuID,char *menuTitle); 
 void getitem(MenuHandle menu,short item,char *itemString); 
 void appendmenu(MenuHandle menu,char *data); 
 void insmenuitem(MenuHandle theMenu,char *itemString,short afterItem); 
 long menuselect(Point *startPt); 
 void setitem(MenuHandle menu,short item,char *itemString); 
+#endif
 #ifdef __cplusplus
 }
 #endif

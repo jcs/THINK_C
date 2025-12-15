@@ -20,9 +20,17 @@
 #include <Types.h>
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 pascal void StringToNum(ConstStr255Param theString,long *theNum); 
 void stringtonum(char *theString,long *theNum); 
 pascal void NumToString(long theNum,Str255 theString); 
 void numtostring(long theNum,char *theString); 
 
-#endif // __BDC__
+#ifdef __cplusplus
+}
+#endif
+
+#endif

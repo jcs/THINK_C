@@ -39,11 +39,15 @@ extern "C" {
 pascal void DILoad(void); 
 pascal void DIUnload(void); 
 pascal short DIBadMount(Point where,long evtMessage); 
+#if !defined(__SC__) || !defined(THINK_C)
 OSErr dibadmount(Point *where,long evtMessage); 
+#endif
 pascal OSErr DIFormat(short drvNum); 
 pascal OSErr DIVerify(short drvNum); 
 pascal OSErr DIZero(short drvNum,ConstStr255Param volName); 
+#if !defined(__SC__) || !defined(THINK_C)
 OSErr dizero(short drvnum,char *volName); 
+#endif
 #ifdef __cplusplus
 }
 #endif

@@ -211,6 +211,7 @@ pascal void CustomGetFile(FileFilterYDProcPtr fileFilter,
                           void *yourDataPtr)
     = {0x3F3C,0x0008,0xA9EA}; 
 
+#if !defined(__SC__) || !defined(THINK_C)
 void sfpputfile(Point *where,char *prompt,char *origName,DlgHookProcPtr dlgHook,
     SFReply *reply,short dlgID,ModalFilterProcPtr filterProc); 
 void sfgetfile(Point *where,char *prompt,FileFilterProcPtr fileFilter,short numTypes,
@@ -220,6 +221,7 @@ void sfpgetfile(Point *where,char *prompt,FileFilterProcPtr fileFilter,
     short dlgID,ModalFilterProcPtr filterProc); 
 void sfputfile(Point *where,char *prompt,char *origName,DlgHookProcPtr dlgHook,
     SFReply *reply); 
+#endif
 
 /* 
     

@@ -23,6 +23,7 @@
  *
  */
 
+#if THINK_C
 
 static void
 __GetA4(void)
@@ -40,3 +41,40 @@ __GetA4(void)
 
 #define SetUpA4()		do { asm { move.l a4,-(sp) } __GetA4(); asm { move.l (a1),a4 } } while (0)
 #define RestoreA4()		do { asm { move.l (sp)+,a4 } } while (0)
+
+#else
+
+static void __GetA4(void)
+{
+	asm(
+		0x6104,			// bsr.s 6(pc)
+		0x0000, 0x0000,	// dc.l	0
+		0x225F			// movea.l (a7)+, a1
+	);
+}
+
+inline void RememberA4(void)
+{
+	__GetA4();
+	asm(0x228C);	// move.l a4,(a1)
+}
+
+inline void RememberA0(void)
+{
+	__GetA4();
+	asm(0x2288);	// move.l a0,(a1)
+}
+
+inline void SetUpA4(void)
+{
+	asm(0x2F0C);	// move.l a4,-(a7)
+	__GetA4();
+	asm(0x2851);	// move.l (a1), a4
+}
+
+inline void RestoreA4(void)
+{
+	asm(0x285F);	// move.l (sp)+, a4
+}
+
+#endif

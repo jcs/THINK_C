@@ -1,8 +1,8 @@
 /*
     HyperXCmd.h
     Definition file for HyperCard XCMDs and XFCNs in C.
-    Copyright Apple Computer, Inc.  1987-1990
-    All rights reserved
+	Copyright Symantec Corporation, 1993
+	All rights reserved
 
 */
 
@@ -10,8 +10,6 @@
 #ifndef	__HYPERXCMD__
 #define	__HYPERXCMD__
 
-
-/* Unlike the old days, we have to make sure we have some definitions first… */
 
 #ifndef  __TYPES__
 #include <Types.h>
@@ -74,15 +72,13 @@
 #define hasTallTBar				2
 #define toggleHilite			1
 
-
 #define maxCachedChecks			16		/* maximum number of checkpoints in a script */
 
-
 /* paramCount is set to these constants when first calling special XThings */
-#define xMessageWatcherID		= -2;
-#define xVariableWatcherID		= -3;
-#define xScriptEditorID			= -4;
-#define xDebuggerID				= -5;
+#define xMessageWatcherID		-2
+#define xVariableWatcherID		-3
+#define xScriptEditorID			-4
+#define xDebuggerID				-5
 
 /* XTalkObjectPtr->objectKind values */
 #define stackObj				1
@@ -91,6 +87,11 @@
 #define fieldObj				4
 #define buttonObj				5
 
+/* selectors for ShowHCAlert's dialogs (shown as buttonID:buttonText) */
+#define errorDlgID				1		/* 1:OK (default) */
+#define confirmDlgID			2		/* 1:OK (default) and 2:Cancel */
+#define confirmDelDlgID			3		/* 1:Cancel (default) and 2:Delete */
+#define yesNoCancelDlgID		4		/* 1:Yes (default), 2:Cancel, and 3:No */
 
 typedef struct XCmdBlock *XCmdPtr; 
 struct XCmdBlock {
@@ -131,116 +132,123 @@ struct CheckPts {
 	short checks[maxCachedChecks];
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /****  HyperTalk Utilities  ****/
-extern pascal Handle EvalExpr(XCmdPtr paramPtr, StringPtr expr);
-extern pascal void SendCardMessage(XCmdPtr paramPtr, StringPtr msg);
-extern pascal void SendHCMessage(XCmdPtr paramPtr, StringPtr msg);
-extern pascal void RunHandler(XCmdPtr paramPtr, Handle handler);
+pascal Handle EvalExpr(XCmdPtr paramPtr, StringPtr expr);
+pascal void SendCardMessage(XCmdPtr paramPtr, StringPtr msg);
+pascal void SendHCMessage(XCmdPtr paramPtr, StringPtr msg);
+pascal void RunHandler(XCmdPtr paramPtr, Handle handler);
 
 /****  Memory Utilities  ****/
-extern pascal Handle GetGlobal(XCmdPtr paramPtr, StringPtr globName);
-extern pascal void SetGlobal(XCmdPtr paramPtr, StringPtr globName, Handle globValue);
-extern pascal void ZeroBytes(XCmdPtr paramPtr, Ptr dstPtr, long longCount);
+pascal Handle GetGlobal(XCmdPtr paramPtr, StringPtr globName);
+pascal void SetGlobal(XCmdPtr paramPtr, StringPtr globName, Handle globValue);
+pascal void ZeroBytes(XCmdPtr paramPtr, Ptr dstPtr, long longCount);
 
 /****  String Utilities  ****/
-extern pascal void ScanToReturn(XCmdPtr paramPtr, Ptr *scanPtr);
-extern pascal void ScanToZero(XCmdPtr paramPtr, Ptr *scanPtr);
-extern pascal Boolean StringEqual(XCmdPtr paramPtr, StringPtr str1, StringPtr str2);
-extern pascal long StringLength(XCmdPtr paramPtr, Ptr strPtr);
-extern pascal Ptr StringMatch(XCmdPtr paramPtr, StringPtr pattern, Ptr target);
-extern pascal void ZeroTermHandle(XCmdPtr paramPtr, Handle hndl);								
+pascal void ScanToReturn(XCmdPtr paramPtr, Ptr *scanPtr);
+pascal void ScanToZero(XCmdPtr paramPtr, Ptr *scanPtr);
+pascal Boolean StringEqual(XCmdPtr paramPtr, StringPtr str1, StringPtr str2);
+pascal long StringLength(XCmdPtr paramPtr, Ptr strPtr);
+pascal Ptr StringMatch(XCmdPtr paramPtr, StringPtr pattern, Ptr target);
+pascal void ZeroTermHandle(XCmdPtr paramPtr, Handle hndl);								
 
 /****  String Conversions  ****/
-extern pascal void BoolToStr(XCmdPtr paramPtr, Boolean bool, StringPtr str);
-extern pascal void ExtToStr(XCmdPtr paramPtr, extended num, StringPtr str);
-extern pascal void LongToStr(XCmdPtr paramPtr, long posNum, StringPtr str);
-extern pascal void NumToHex(XCmdPtr paramPtr, long num, short nDigits, StringPtr str);
-extern pascal void NumToStr(XCmdPtr paramPtr, long num, StringPtr str);
-extern pascal Handle PasToZero(XCmdPtr paramPtr, StringPtr str);
-extern pascal void PointToStr(XCmdPtr paramPtr, Point pt, StringPtr str);						
-extern pascal void RectToStr(XCmdPtr paramPtr, Rect *rct, StringPtr str);						
-extern pascal void ReturnToPas(XCmdPtr paramPtr, Ptr zeroStr, StringPtr pasStr);
-extern pascal Boolean StrToBool(XCmdPtr paramPtr, StringPtr str);
-extern pascal extended StrToExt(XCmdPtr paramPtr, StringPtr str);
-extern pascal long StrToLong(XCmdPtr paramPtr, StringPtr str);
-extern pascal long StrToNum(XCmdPtr paramPtr, StringPtr str);
-extern pascal void StrToPoint(XCmdPtr paramPtr, StringPtr str, Point *pt);						
-extern pascal void StrToRect(XCmdPtr paramPtr, StringPtr str, Rect *rct);						
-extern pascal void ZeroToPas(XCmdPtr paramPtr, Ptr zeroStr, StringPtr pasStr);
+pascal void BoolToStr(XCmdPtr paramPtr, Boolean bool, StringPtr str);
+pascal void ExtToStr(XCmdPtr paramPtr, extended80 num, StringPtr str);
+pascal void LongToStr(XCmdPtr paramPtr, long posNum, StringPtr str);
+pascal void NumToHex(XCmdPtr paramPtr, long num, short nDigits, StringPtr str);
+pascal void NumToStr(XCmdPtr paramPtr, long num, StringPtr str);
+pascal Handle PasToZero(XCmdPtr paramPtr, StringPtr str);
+pascal void PointToStr(XCmdPtr paramPtr, Point pt, StringPtr str);						
+pascal void RectToStr(XCmdPtr paramPtr, Rect *rct, StringPtr str);						
+pascal void ReturnToPas(XCmdPtr paramPtr, Ptr zeroStr, StringPtr pasStr);
+pascal Boolean StrToBool(XCmdPtr paramPtr, StringPtr str);
+pascal extended80 StrToExt(XCmdPtr paramPtr, StringPtr str);
+pascal long StrToLong(XCmdPtr paramPtr, StringPtr str);
+pascal long StrToNum(XCmdPtr paramPtr, StringPtr str);
+pascal void StrToPoint(XCmdPtr paramPtr, StringPtr str, Point *pt);						
+pascal void StrToRect(XCmdPtr paramPtr, StringPtr str, Rect *rct);						
+pascal void ZeroToPas(XCmdPtr paramPtr, Ptr zeroStr, StringPtr pasStr);
 
 /****  Field Utilities  ****/
-extern pascal Handle GetFieldByID(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldID);
-extern pascal Handle GetFieldByName(XCmdPtr paramPtr, Boolean cardFieldFlag, StringPtr fieldName);
-extern pascal Handle GetFieldByNum(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldNum);
-extern pascal void SetFieldByID(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldID,
+pascal Handle GetFieldByID(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldID);
+pascal Handle GetFieldByName(XCmdPtr paramPtr, Boolean cardFieldFlag, StringPtr fieldName);
+pascal Handle GetFieldByNum(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldNum);
+pascal void SetFieldByID(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldID,
 	Handle fieldVal);
-extern pascal void SetFieldByName(XCmdPtr paramPtr, Boolean cardFieldFlag,
+pascal void SetFieldByName(XCmdPtr paramPtr, Boolean cardFieldFlag,
 	StringPtr fieldName, Handle fieldVal);
-extern pascal void SetFieldByNum(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldNum,
+pascal void SetFieldByNum(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldNum,
 	Handle fieldVal);
-extern pascal TEHandle GetFieldTE(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldID,
+pascal TEHandle GetFieldTE(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldID,
 	short fieldNum, StringPtr fieldNamePtr);													
-extern pascal void SetFieldTE(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldID,
+pascal void SetFieldTE(XCmdPtr paramPtr, Boolean cardFieldFlag, short fieldID,
 	short fieldNum, StringPtr fieldNamePtr, TEHandle fieldTE);									
 
-/****  Miscellaneous Utilities  ****/  /* ALL NEW */
-extern pascal void BeginXSound(XCmdPtr paramPtr);
-extern pascal void EndXSound(XCmdPtr paramPtr);
-extern pascal Boolean GetFilePath(XCmdPtr paramPtr, StringPtr fileName, short numTypes, SFTypeList typeList,
+/****  Miscellaneous Utilities  ****/
+pascal void BeginXSound(XCmdPtr paramPtr, WindowPtr window);
+pascal void EndXSound(XCmdPtr paramPtr);
+pascal Boolean GetFilePath(XCmdPtr paramPtr, StringPtr fileName, short numTypes, SFTypeList typeList,
 	Boolean askUser, OSType *fileType, StringPtr fullName);
-extern pascal void GetXResInfo(XCmdPtr paramPtr, short *resFile, short *resID);
-extern pascal void Notify(XCmdPtr paramPtr);
-extern pascal void SendHCEvent(XCmdPtr paramPtr, EventRecord *event);
-extern pascal void SendWindowMessage(XCmdPtr paramPtr, WindowPtr windPtr, 
+pascal void GetXResInfo(XCmdPtr paramPtr, short *resFile, short *resID, ResType *rType, StringPtr name);
+pascal void Notify(XCmdPtr paramPtr);
+pascal void SendHCEvent(XCmdPtr paramPtr, EventRecord *event);
+pascal void SendWindowMessage(XCmdPtr paramPtr, WindowPtr windPtr, 
 	StringPtr windowName, Handle msg);
-extern pascal WindowPtr FrontDocWindow(XCmdPtr paramPtr);
-extern pascal long StackNameToNum(XCmdPtr paramPtr, StringPtr stackName);
-extern pascal short ShowHCAlert(XCmdPtr paramPtr, short dlgID, StringPtr promptStr);
+pascal WindowPtr FrontDocWindow(XCmdPtr paramPtr);
+pascal long StackNameToNum(XCmdPtr paramPtr, StringPtr stackName);
+pascal short ShowHCAlert(XCmdPtr paramPtr, short dlgID, StringPtr promptStr);
 
-/****  Creating and Disposing XWindoids  ****/  /* ALL NEW */
-extern pascal WindowPtr NewXWindow(XCmdPtr paramPtr, Rect *boundsRect, StringPtr title, 
+/****  Creating and Disposing XWindoids  ****/
+pascal WindowPtr NewXWindow(XCmdPtr paramPtr, Rect *boundsRect, StringPtr title, 
    Boolean visible, short procID, Boolean color, Boolean floating);
-extern pascal WindowPtr GetNewXWindow(XCmdPtr paramPtr, ResType templateType, short 
+pascal WindowPtr GetNewXWindow(XCmdPtr paramPtr, ResType templateType, short 
    templateID, Boolean color, Boolean floating);
-extern pascal void CloseXWindow(XCmdPtr paramPtr, WindowPtr window);
+pascal void CloseXWindow(XCmdPtr paramPtr, WindowPtr window);
 
-/****  XWindoid Utilities  ****/  /* ALL NEW */
-extern pascal void HideHCPalettes(XCmdPtr paramPtr);
-extern pascal void ShowHCPalettes(XCmdPtr paramPtr);
-extern pascal void RegisterXWMenu(XCmdPtr paramPtr, WindowPtr window, MenuHandle *menu, Boolean registering);
-extern pascal void SetXWIdleTime(XCmdPtr paramPtr, WindowPtr window, long interval);
-extern pascal void XWHasInterruptCode(XCmdPtr paramPtr, WindowPtr window, Boolean haveCode);
-extern pascal void XWAlwaysMoveHigh(XCmdPtr paramPtr, WindowPtr window, Boolean moveHigh);
-extern pascal void XWAllowReEntrancy(XCmdPtr paramPtr, WindowPtr window, Boolean allowSysEvts, Boolean allowHCEvts);
+/****  XWindoid Utilities  ****/
+pascal void HideHCPalettes(XCmdPtr paramPtr);
+pascal void ShowHCPalettes(XCmdPtr paramPtr);
+pascal void RegisterXWMenu(XCmdPtr paramPtr, WindowPtr window, MenuHandle menu, Boolean registering);
+pascal void SetXWIdleTime(XCmdPtr paramPtr, WindowPtr window, long interval);
+pascal void XWHasInterruptCode(XCmdPtr paramPtr, WindowPtr window, Boolean haveCode);
+pascal void XWAlwaysMoveHigh(XCmdPtr paramPtr, WindowPtr window, Boolean moveHigh);
+pascal void XWAllowReEntrancy(XCmdPtr paramPtr, WindowPtr window, Boolean allowSysEvts, Boolean allowHCEvts);
 
-/****  Text Editing Utilities  ****/  /* ALL NEW */
-extern pascal void BeginXWEdit(XCmdPtr paramPtr, WindowPtr window);
-extern pascal void EndXWEdit(XCmdPtr paramPtr, WindowPtr window);
-extern pascal Ptr HCWordBreakProc(XCmdPtr paramPtr);
-extern pascal void PrintTEHandle(XCmdPtr paramPtr, TEHandle hTE, StringPtr header);
+/****  Text Editing Utilities  ****/
+pascal void BeginXWEdit(XCmdPtr paramPtr, WindowPtr window);
+pascal void EndXWEdit(XCmdPtr paramPtr, WindowPtr window);
+pascal Ptr HCWordBreakProc(XCmdPtr paramPtr);
+pascal void PrintTEHandle(XCmdPtr paramPtr, TEHandle hTE, StringPtr header);
 
-/****  Script Editor support  ****/  /* ALL NEW */
-extern pascal CheckPtHandle GetCheckPoints(XCmdPtr paramPtr);
-extern pascal void SetCheckPoints(XCmdPtr paramPtr, CheckPtHandle checkLines);
-extern pascal void FormatScript(XCmdPtr paramPtr, Handle scriptHndl, long *insertionPoint, Boolean quickFormat);
-extern pascal void SaveXWScript(XCmdPtr paramPtr, Handle scriptHndl);
-extern pascal void GetObjectName(XCmdPtr paramPtr, XTalkObjectPtr object, StringPtr objName);
-extern pascal void GetObjectScript(XCmdPtr paramPtr, XTalkObjectPtr object, Handle *scriptHndl);
-extern pascal void SetObjectScript(XCmdPtr paramPtr, XTalkObjectPtr object, Handle scriptHndl);
+/****  Script Editor support  ****/
+pascal CheckPtHandle GetCheckPoints(XCmdPtr paramPtr);
+pascal void SetCheckPoints(XCmdPtr paramPtr, CheckPtHandle checkLines);
+pascal void FormatScript(XCmdPtr paramPtr, Handle scriptHndl, long *insertionPoint, Boolean quickFormat);
+pascal void SaveXWScript(XCmdPtr paramPtr, Handle scriptHndl);
+pascal void GetObjectName(XCmdPtr paramPtr, XTalkObjectPtr object, StringPtr objName);
+pascal void GetObjectScript(XCmdPtr paramPtr, XTalkObjectPtr object, Handle *scriptHndl);
+pascal void SetObjectScript(XCmdPtr paramPtr, XTalkObjectPtr object, Handle scriptHndl);
 
-/****  Debugging Tools support  ****/  /* ALL NEW */
-extern pascal void AbortScript(XCmdPtr paramPtr);
-extern pascal void GoScript(XCmdPtr paramPtr);
-extern pascal void StepScript(XCmdPtr paramPtr, Boolean stepInto);
-extern pascal void CountHandlers(XCmdPtr paramPtr, short *handlerCount);
-extern pascal void GetHandlerInfo(XCmdPtr paramPtr, short handlerNum, StringPtr handlerName, 
+/****  Debugging Tools support  ****/
+pascal void AbortScript(XCmdPtr paramPtr);
+pascal void GoScript(XCmdPtr paramPtr);
+pascal void StepScript(XCmdPtr paramPtr, Boolean stepInto);
+pascal void CountHandlers(XCmdPtr paramPtr, short *handlerCount);
+pascal void GetHandlerInfo(XCmdPtr paramPtr, short handlerNum, StringPtr handlerName, 
 								  StringPtr objectName, short *varCount);
-extern pascal void GetVarInfo(XCmdPtr paramPtr, short handlerNum, short varNum, StringPtr varName, 
+pascal void GetVarInfo(XCmdPtr paramPtr, short handlerNum, short varNum, StringPtr varName, 
 							  Boolean *isGlobal, StringPtr varValue, Handle varHndl);
-extern pascal void SetVarValue(XCmdPtr paramPtr, short handlerNum, short varNum, Handle varHndl);
-extern pascal Handle GetStackCrawl(XCmdPtr paramPtr);
-extern pascal void TraceScript(XCmdPtr paramPtr, Boolean traceInto);
+pascal void SetVarValue(XCmdPtr paramPtr, short handlerNum, short varNum, Handle varHndl);
+pascal Handle GetStackCrawl(XCmdPtr paramPtr);
+pascal void TraceScript(XCmdPtr paramPtr, Boolean traceInto);
+
+#ifdef __cplusplus
+}
+#endif
 
 
 #endif
