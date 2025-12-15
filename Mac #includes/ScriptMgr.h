@@ -2,9 +2,9 @@
 /*
  *  ScriptMgr.h
  *
- *  Copyright (c) 1986, 1987 THINK Technologies, Inc.
- *  These interfaces are based on information copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987.
+ *  Copyright (c) 1988 Symantec Corporation.
+ *  These interfaces are based on material copyrighted
+ *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
  *
  */
 
@@ -242,13 +242,13 @@ enum {
 /* Roman script constants */
 
 #define romanVers			1
-#define romanSysFond		$3FFF
+#define romanSysFond		0x3FFF
 #define romanAppFond		3
 
 /* Script Manager font equates. */
 
-#define smFondStart			$4000
-#define smFondEnd			$C000
+#define smFondStart			0x4000
+#define smFondEnd			0xC000
 
 	
 

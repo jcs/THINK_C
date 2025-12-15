@@ -32,10 +32,8 @@ extern Boolean _echo;
 int (*_key_int_sig_func_)() = 0;
 
 extern long ATrapHandler : 0x28;
-extern long ROMBase : 0x2AE;
-extern long Lo3Bytes : 0x31A;
 
-#define DebuggerIn() ((ATrapHandler & Lo3Bytes) < (ROMBase & Lo3Bytes))
+#define DebuggerIn() (((long)ATrapHandler & Lo3Bytes) < (long)((long)ROMBase & Lo3Bytes))
 
 /* pdg - 6/18/86 - completely revised command character handling of the
 					following function to allow control characters to be

@@ -17,6 +17,8 @@
 	
 /* #define _NonMacScreen_ */
 
+#include "config.h"
+
 #ifndef _stdioh_
 #include "stdio.h"
 #endif
@@ -680,6 +682,14 @@ register char *begp, *p;
 	while (--p >= begp) *p = sp;
 }
 
+/* RMS 4/20/88 */
+/* procedure to determine if MultiFinder is running by checking for the
+existence of the WaitNextEvent() trap */
+
+static int MFIsRunning()
+{	/* $8F is for _MFDispatch, $9F is the unimplemented trap */
+	return (GetTrapAddress(0x8FL) != GetTrapAddress(0x9FL));
+}
 
 static
 FILE *fopenwx(titlebar, upper_left, optionsptr, whichfilevar, ourwp)
@@ -755,6 +765,21 @@ eventinfo et;
 			maxrow = (screenHeight - upper_left.v - _TOPEDGE - _CONTROLWIDTH - 1 - charheight + 1) /
 						charheight;
 	
+	/***************** RMS 4/20/88 ***************
+	*
+	*
+	*	If MultiFinder is running, we'll make the console window half-height,
+	*	so that we can see the contents while running the debugger.
+	*
+	*	As soon as a possible, "MFIsRunning()" will be replaced by a 
+	*	mechanism to see if the debugger is being used.
+	*
+	**********************************************/
+	
+#ifdef _HALFWINDOW_
+		if (MFIsRunning()) maxrow = 11;		/* half a standard screen */
+#endif
+
 		if (!maxcol)
 			maxcol = (screenWidth - upper_left.h - _LEFTEDGE - _CONTROLWIDTH - 1 - _sf.widMax + 1) /
 					 _sf.widMax;

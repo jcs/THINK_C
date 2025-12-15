@@ -19,6 +19,18 @@
 #include "signal.h"
 #endif	_signalh_
 
+/* _UnixFPU_ is used to tell stdio whether to work with 80-bit (SANE) doubles
+	or with 96-bit (68881) doubles. By default, it's undefined; if you
+	are using 68881 code generation and wish to use stdio, uncomment the
+	declaration and rebuild stdio and sprintf (there are only two files
+	to recompile.
+	
+	<stdio.h> has a similar #define in it, called _FPU_, and it will have 
+	to be changed under the same conditions.
+*/
+
+#define _UnixFPU_
+
 double atof();
 long	atol();
 long	lseek();

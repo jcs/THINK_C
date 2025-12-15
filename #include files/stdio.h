@@ -29,6 +29,9 @@
 #define	stderr	(&_file[STDERRNO])
 #define _console (&_console_)
 
+#define MAX(a, b) (a > b ? a : b)
+#define MIN(a, b) (a < b ? a : b)
+
 typedef	struct {
 	int		refnum;			/* OS Reference number		*/
 	int		last_error;		/* holds last error on file	*/
@@ -77,7 +80,7 @@ void *Get_WindowPtr();	/* actually a WindowPtr -- this saves bringing in
 
 int		_closeall();	/* close all open files */
 extern	int		errno;
-
+									
 /*   Default for these functions are int so they don't need to be declared 
 Boolean StdEvent();	-- this is fine since Booleans become ints
 cprintf();
@@ -101,8 +104,9 @@ getypos();
 isupper();
 islower();
 kbhit();
-max();
-min();
+
+	- max() and min() are now defined as macros in <stdio.h>
+	
 puts();
 printf();
 sprintf();

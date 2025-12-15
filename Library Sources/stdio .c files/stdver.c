@@ -15,8 +15,8 @@
 #line 0 std_ver()
 char *std_ver()
 {
-static char STDIO_VERSION[] = "LightspeedC Libraries 2.15";
-static char copyright[] = "(C) 1986 THINK Technologies, Inc.  All rights reserved.";
+static char STDIO_VERSION[] = "THINK C Libraries 3.01";
+static char copyright[] = "© 1988 Symantec Corp.  All rights reserved.";
 
 	return (STDIO_VERSION);
 }

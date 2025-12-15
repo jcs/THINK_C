@@ -2,9 +2,9 @@
 /*
  *  MenuMgr.h
  *
- *  Copyright (c) 1986, 1987 THINK Technologies, Inc.
- *  These interfaces are based on information copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987.
+ *  Copyright (c) 1988 Symantec Corporation.
+ *  These interfaces are based on material copyrighted
+ *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
  *
  */
 
@@ -27,15 +27,14 @@ enum {
 };
 
 /*  menu defproc messages  */
-enum { mDrawMsg, mChooseMsg, mSizeMsg };
+enum { mDrawMsg, mChooseMsg, mSizeMsg, mPopUpMsg };
 
 /*  MDEF id  */
 #define textMenuProc	0
 
-/*  hierarchical and pop-up menus  */
+/*  hierarchical menus  */
 #define hMenuCmd		0x1B
 #define hierMenu		-1
-#define mPopUpMsg		4
 
 
 typedef struct

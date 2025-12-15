@@ -2,9 +2,9 @@
 /*
  *  WindowMgr.h
  *
- *  Copyright (c) 1986, 1987 THINK Technologies, Inc.
- *  These interfaces are based on information copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987.
+ *  Copyright (c) 1988 Symantec Corporation.
+ *  These interfaces are based on material copyrighted
+ *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
  *
  */
 
@@ -105,6 +105,7 @@ pascal WindowPtr NewWindow();
 pascal WindowPtr GetNewWindow();
 pascal WindowPtr FrontWindow();
 pascal PicHandle GetWindowPic();
+pascal RgnHandle GetGrayRgn();
 
 /*  low-memory globals  */
 extern WindowPeek WindowList : 0x9D6;

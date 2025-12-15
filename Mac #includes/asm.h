@@ -3,6 +3,10 @@
 /*  ----- asm.h: definitions useful with inline assembly -----  */
 
 
+#ifndef __asm__
+#define __asm__
+
+
 /*  trap modifier flags, e.g. "NewHandle  SYS+CLEAR"  */
 
 enum {
@@ -27,3 +31,6 @@ enum {
 /*  field offsets, e.g. "move.w  d0,OFFSET(Rect,bottom)(a2)"  */
 
 #define OFFSET(type, field)		((int) &((type *) 0)->field)
+
+
+#endif __asm__

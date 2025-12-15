@@ -2,9 +2,9 @@
 /*
  *  ColorToolbox.h
  *
- *  Copyright (c) 1986, 1987 THINK Technologies, Inc.
- *  These interfaces are based on information copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987.
+ *  Copyright (c) 1988 Symantec Corporation.
+ *  These interfaces are based on material copyrighted
+ *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
  *
  */
 
@@ -110,7 +110,6 @@ pascal MCTableHandle GetMCInfo();
 pascal MCEntryPtr GetMCEntry();
 pascal WindowPtr NewCWindow();
 pascal WindowPtr GetNewCWindow();
-pascal RgnHandle GetGrayRgn();
 
 
 /*  low-memory globals  */

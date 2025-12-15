@@ -24,7 +24,9 @@
 #include "EventMgr.h"
 #endif
 
-extern GrafPtr WMgrPort:0x9DE;
+#ifndef _MenuMgr_
+#include "MenuMgr.h"
+#endif
 
 /* This is the Standard Window Options structure (passed in to fopenw) */
 
@@ -111,7 +113,6 @@ enum {OFF, ON};
 #define	_LEFTEDGE		4		/* margins */
 #define	_TOPEDGE		4
 
-extern int MBarHeight:0xBAA;
 #define	_MBARHEIGHT	(ROM85==-1?20:MBarHeight)
 
 #define _TITLEBARHEIGHT	20

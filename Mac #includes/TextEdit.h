@@ -2,9 +2,9 @@
 /*
  *  TextEdit.h
  *
- *  Copyright (c) 1986, 1987 THINK Technologies, Inc.
- *  These interfaces are based on information copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987.
+ *  Copyright (c) 1988 Symantec Corporation.
+ *  These interfaces are based on material copyrighted
+ *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
  *
  */
 
@@ -65,6 +65,11 @@ typedef	struct
 #define doColor			8
 #define doAll			15
 #define addSize			16
+#define doToggle		32
+
+typedef enum {
+	intEOLHook, intDrawHook, intWidthHook, intHitTestHook
+} TEHook;
 
 
 /*  avoid having to bring in all of Color Quickdraw  */ 

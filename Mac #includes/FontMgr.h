@@ -2,9 +2,9 @@
 /*
  *  FontMgr.h
  *
- *  Copyright (c) 1986, 1987 THINK Technologies, Inc.
- *  These interfaces are based on information copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987.
+ *  Copyright (c) 1988 Symantec Corporation.
+ *  These interfaces are based on material copyrighted
+ *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
  *
  */
 
@@ -89,8 +89,8 @@ typedef	struct	FontRec
 	int			widMax ;
 	int			kernMax ;
 	int			nDescent ;
-	int			fRectMax ;
-	int			chHeight ;
+	int			fRectWidth ;
+	int			fRectHeight ;
 	int			owTLoc	;
 	int			ascent ;
 	int			descent ;

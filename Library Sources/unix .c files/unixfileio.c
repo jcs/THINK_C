@@ -64,7 +64,7 @@ static char stdmode[5];
 				return (NULL);
 			}
 			
-			if ((mode & O_CREAT)||(mode & O_TRUNC))
+			if (mode & O_TRUNC)
 			{
 				stdmode[i++] = 'w';
 				stdmode[i++] = '+';

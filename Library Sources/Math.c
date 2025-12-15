@@ -10,7 +10,7 @@
 
 */
 
-
+#include "config.h"
 #include "math.h"
 #include "sane.h"
 
@@ -26,6 +26,10 @@ static double Pi = PI;
 static double Pi2 = PI2;
 static double Log2Ten = 3.321928094887362348;
 
+static short _Max[] = { 0x7FFE, 0x7FFF, 0xFFFF, 0xFFFF, 0xFFFF };
+static short _MinusMax[] = { 0xFFFE, 0x7FFF, 0xFFFF, 0xFFFF, 0xFFFF };
+#define Max				(* (double *) _Max)
+#define MinusMax		(* (double *) _MinusMax)
 
 /*  seed for pseudo-random number generator  */
 static unsigned long seed = 1;
@@ -40,21 +44,7 @@ static unsigned long seed = 1;
 
 /* ---------- error checking ---------- */
 
-
-#define ERRORCHECK
-
-/*
-	Error checking will be suppressed if ERRORCHECK is not #defined.
-	
-	To conform to standard C, error checking must be enabled.  If
-	the "stdio" library is not included in the project, the integer
-	variable "errno" must be defined somewhere else.
-
-	Without error checking, the math functions will execute somewhat
-	faster, and no references to "errno" will result.
-*/
-
-#ifdef ERRORCHECK
+#ifdef _ERRORCHECK_
 
 #define DomainCheck(test, result)		if (test) {					\
 											errno = EDOM;			\
@@ -64,19 +54,14 @@ static unsigned long seed = 1;
 											errno = ERANGE;			\
 											target = Max;			\
 										}
-static short _Max[] = { 0x7FFE, 0x7FFF, 0xFFFF, 0xFFFF, 0xFFFF };
-static short _MinusMax[] = { 0xFFFE, 0x7FFF, 0xFFFF, 0xFFFF, 0xFFFF };
-#define Max				(* (double *) _Max)
-#define MinusMax		(* (double *) _MinusMax)
 
-#else ERRORCHECK
+#else _ERRORCHECK_
 
 #define ClearExceptions()
 #define DomainCheck(test, result)
 #define RangeCheck(target)
 
-#endif ERRORCHECK
-
+#endif _ERRORCHECK_
 
 /* ---------- environment ---------- */
 
@@ -115,7 +100,7 @@ SetState(state)
  *
  */
 
-#ifdef ERRORCHECK
+#ifdef _ERRORCHECK_
 static
 ClearExceptions()
 {
@@ -125,7 +110,7 @@ ClearExceptions()
 	state &= ~ERROR;
 	SetEnvironment(&state);
 }
-#endif ERRORCHECK
+#endif _ERRORCHECK_
 
 
 /*
@@ -268,7 +253,6 @@ double ceil(x)
 double x;
 {
 	int state = SetRound(ROUND_UP);
-	
 	fp68k(&x, FORTI);
 	SetState(state);
 	return(x);
@@ -282,7 +266,7 @@ double x;
 
 double cos(x)
 double x;
-{
+{	
 	elems68k(&x, FOCOSX);
 	return(x);
 }
@@ -363,6 +347,7 @@ double x, y;
 
 	fp68k(&y, FOABS);
 	fp68k(&y, &z, FOREM);
+	
 	if (x > 0 && z < 0)
 		z += y;
 	else if (x < 0 && z > 0)
@@ -389,9 +374,13 @@ register int *nptr;
 		*nptr = 0;
 		return(Zero);
 	}
+	
 	elems68k(&y, FOLOG2X);
+	
 	y -= *nptr = y;
+	
 	elems68k(&y, &z, FOPWRY);
+	
 	if (z >= One) {
 		z *= PointFive;
 		++*nptr;
@@ -487,23 +476,35 @@ double pow(x, y)
 double x, y;
 {
 	int exactint = 0;
-
+	double z;
+	
 	ClearExceptions();
 	if (x == 0) {
-		DomainCheck(y <= 0, MinusMax);
+		if (y <= 0) {
+#ifdef _ERRORCHECK_
+			errno = EDOM;
+#endif
+			return (MinusMax);
+		}
 		return(Zero);
 	}
 	if (y == 0)
 		return(One);
 	if (x < 0) {
-		DomainCheck(modf(y, &exactint), MinusMax);
+		modf(y, &exactint);
+		if (exactint != y) {
+#ifdef _ERRORCHECK_
+			errno = EDOM;
+#endif
+			return (MinusMax);
+		}
 		x = -x;
 	}
 	elems68k(&y, &x, FOPWRY);
+	
 	RangeCheck(x);
 	return((exactint & 1) ? -x : x);
 }
-
 
 /*
  *  rand - pseudo-random number generator (ANSI C standard)
@@ -603,7 +604,6 @@ double tanh(x)
 double x;
 {
 	double y = MinusTwo * fabs(x);
-
 	elems68k(&y, FOEXP1X);
 	y = -y / (y + Two);
 	xfersign(x, &y);

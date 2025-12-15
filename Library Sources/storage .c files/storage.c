@@ -34,7 +34,7 @@ relalloc(ptr,newsize)	- resize a block to newsize bytes
 #define CLEAR	1
 
 #line 0 clalloc
-char *clalloc(count,size)
+void *clalloc(count,size)
 unsigned long count;
 unsigned long size;
 {
@@ -50,7 +50,7 @@ unsigned long size;
 }
 
 #line 0 calloc
-char *calloc(count, size)
+void *calloc(count, size)
 unsigned int count;
 unsigned int size;
 {
@@ -61,7 +61,7 @@ unsigned int size;
 
 #line 0 free
 int free(ptr)
-char *ptr;
+void *ptr;
 {
 	/* Get the handle back from the pointer */
 	
@@ -72,32 +72,32 @@ char *ptr;
 
 #line 0 cfree
 int cfree(ptr)
-char *ptr;
+void *ptr;
 {
 	free(ptr);
 }
 
 #line 0 mlalloc
-char *mlalloc(size)
+void *mlalloc(size)
 unsigned long size;
 {
 	return NewPtr(size);
 }
 
 #line 0 malloc
-char *malloc(size)
+void *malloc(size)
 unsigned int size;
 {
 	return NewPtr(size);
 }
 
 #line 0 relalloc
-char *relalloc(ptr,newsize)
-char *ptr;
+void *relalloc(ptr,newsize)
+void *ptr;
 unsigned long newsize;
 {
 	unsigned long oldsize;
-	char *pnew;
+	void *pnew;
 	
 	SetPtrSize(ptr, newsize);
 	
@@ -116,8 +116,8 @@ unsigned long newsize;
 		
 
 #line 0 realloc
-char *realloc(ptr,newsize)
-char *ptr;
+void *realloc(ptr,newsize)
+void *ptr;
 unsigned newsize;
 {
 	return (relalloc(ptr, (long)newsize));

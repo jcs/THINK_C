@@ -28,7 +28,7 @@ typedef enum {	FLOATDECIMAL	= 0,
 typedef struct
 	{
 	short sgn; /* char */
-	short	 exp;
+	short	 exponent;
 	struct
 		{
 		unsigned char length;  /* was char sig[22] */

@@ -11,13 +11,13 @@ Standard C storage procedures
 #ifndef _storagech_
 #define _storagech_
 
- char *calloc();
- char *clalloc();
+ void *calloc();
+ void *clalloc();
 /*  int cfree(); Default for these functions are int so they don't need to be declared*/
 /*  int free(); */
- char *malloc();
- char *mlalloc();
- char *realloc();
- char *relalloc();
+ void *malloc();
+ void *mlalloc();
+ void *realloc();
+ void *relalloc();
 
 #endif

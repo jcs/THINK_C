@@ -4,6 +4,8 @@
 	(C) Copyright 1986. THINK Technologies, Inc.  All rights reserved.
 */
 
+#include "config.h"
+
 #ifndef _stdioh_
 #include "stdio.h"
 #endif
@@ -24,6 +26,41 @@
 #include "setjmp.h"
 #endif
 
+#ifndef _math_
+#include "Math.h"
+#endif
+
+#include "pascal.h"
+
+#ifdef _MC68881_
+
+/* conversion from 68881 to SANE extended type */
+static void x96tox80(x96, x80)
+register Extended96 *x96;
+register Extended80 *x80;
+
+{
+	(*x80).exponent = (*x96).exponent;
+	(*x80).mantissa = (*x96).mantissa;
+}
+
+static void x80tox96(x80, x96)
+register Extended80 *x80;
+register Extended96 *x96;
+{
+	(*x96).exponent = (*x80).exponent;
+	(*x96).reserved = 0;
+	(*x96).mantissa = (*x80).mantissa;
+}
+
+#define _fromDecimal() fp68k(&_decimal_,&x80,FFEXT|FOD2B)
+#define _tox96() x80tox96(&x80, *(double**)argument)
+#else
+
+#define _fromDecimal() fp68k(&_decimal_,*(double**)argument,FFEXT|FOD2B)
+#define _tox96()
+#endif
+
 /*----------------------------------------------------------------------------
   some global storage to prevent excessive parameter transfer
 ----------------------------------------------------------------------------*/
@@ -39,7 +76,12 @@ static char scratch[256];	/* used for [ command for byte validation */
 static
 int from_memory()
 {
-	return(*destination++);	/* return next character in memory stream */
+	register unsigned char c;
+	c = *destination;
+	if (c) {
+		destination++;
+		return(c);
+	} else return(EOF);
 }
 
 static
@@ -48,7 +90,6 @@ char x;
 {
 	destination--;
 }
-
 
 #line 0 sscanf
 int sscanf(dest, fmt)
@@ -168,8 +209,6 @@ register int c;
 
 	return(c);	/* returns character after white space */
 }
-
-
 int _scanf_scan(fmt)
 char    **fmt;                  /* pointer to pointer to format string */
 {
@@ -189,6 +228,10 @@ register char	**loc;		/* used to run thru argument */
 int i;						/* counter */
 register count;				/* counter */
 register int (*_scanf_putbackx)() = _scanf_putback;
+
+#ifdef _MC68881_
+Extended80 x80;
+#endif
 
 	if (count=setjmp(_scanf_env)) return (count); /* set up error handler */
 	
@@ -351,19 +394,25 @@ register int (*_scanf_putbackx)() = _scanf_putback;
 							}
 
 							break;
-
+				
+				case 'p':
 				case 's':	
+						{	char *strStart;
 							/* first char cannot be EOF after skip_white */	
 							
 							(*_scanf_putbackx)(skip_white());
 
 							loc = (char **)argument;
+							strStart = *loc;
 
 							do
 							{
 								if ((curr_char = (*_scanf_input)()) == EOF)
 								{
-									if (assign) **(char**) loc = '\0';
+									if (assign) {
+										**(char**) loc = '\0';
+										if (c == 'p') CtoPstr(strStart);
+									}
 									return (count);
 								}
 
@@ -384,12 +433,15 @@ register int (*_scanf_putbackx)() = _scanf_putback;
 								if (assign)
 									**(char **)loc = '\0';
 
+							
 							if (assign)
 							{
 								argument += sizeof(long);
+								if (c == 'p') CtoPstr(strStart);
 								count++;
 							}
 							break;
+						}
 
 				case '[':	neg = false;
 
@@ -500,8 +552,10 @@ register int (*_scanf_putbackx)() = _scanf_putback;
 
 							if (assign)
 							{
-								if (its_a_long)
-									fp68k(&_decimal_,*(double**)argument,FFEXT|FOD2B);
+								if (its_a_long) {
+									_fromDecimal();
+									_tox96();
+								}
 								else
 									if (its_a_short)
 										fp68k(&_decimal_,*(short double**)argument,FFDBL|FOD2B);

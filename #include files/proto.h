@@ -93,14 +93,14 @@ char *stptok(char *s, char *tok, int toklen, char *brk);
 
 /* storage.h */
 
-char *clalloc(unsigned long count,unsigned long size);
-char *calloc(unsigned int count, unsigned int size);
-int free(char *ptr);
-int cfree(char *ptr);
-char *mlalloc(unsigned long size);
-char *malloc(unsigned int size);
-char *relalloc(char *ptr,unsigned long newsize);
-char *realloc(char *ptr,unsigned newsize);
+void *clalloc(unsigned long count,unsigned long size);
+void *calloc(unsigned int count, unsigned int size);
+int free(void *ptr);
+int cfree(void *ptr);
+void *mlalloc(unsigned long size);
+void *malloc(unsigned int size);
+void *relalloc(void *ptr,unsigned long newsize);
+void *realloc(void *ptr,unsigned newsize);
 
 /* storageu.h */
 
@@ -218,8 +218,10 @@ int getch(void);
 int getche(void);
 char *cgets(char *s);
 
+/*	For 3.0, these are macros.
 int	min(int v1, int v2);
 int	max(int v1, int v2);
+*/
 
 int	fclose(FILE *who);
 FILE *fopen(char *nameptr, char *type);
@@ -273,6 +275,8 @@ void gotoxy(int x, int y);
 int getxpos(void);
 int getypos(void);
 void putch(char c);
+
+void SetFPU(int IsUsingFPU);
 
 #ifndef _setjmph_
 #include "setjmp.h"

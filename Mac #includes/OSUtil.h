@@ -2,9 +2,9 @@
 /*
  *  OSUtil.h
  *
- *  Copyright (c) 1986, 1987 THINK Technologies, Inc.
- *  These interfaces are based on information copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987.
+ *  Copyright (c) 1988 Symantec Corporation.
+ *  These interfaces are based on material copyrighted
+ *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
  *
  */
 
@@ -17,6 +17,7 @@
 
 /*  result codes  */
 enum {
+	nmTypErr = -299,
 	prInitErr = -88,
 	prWrErr,
 	clkWrErr,
@@ -34,7 +35,10 @@ enum {
 	ioQType,
 	drvQType,
 	evType,
-	fsQType
+	fsQType,
+	siQType,
+	dtQType,
+	nmType
 };
 
 /* machine types */
@@ -169,6 +173,24 @@ typedef struct DeferredTask {
 #define	sdOnUnmount			4
 #define	sdOnDrivers			8
 #define	sdRestartOrPower	(sdOnRestart+sdOnPowerOff)
+
+
+/* ---------- Notification Manager ---------- */
+
+
+typedef struct NMRec {
+	QElemPtr			qLink;
+	short				qType;
+	short				nmFlags;
+	long				nmPrivate;
+	short				nmReserved;
+	short				nmMark;
+	Handle				nmSIcon;
+	Handle				nmSound;
+	StringPtr			nmStr;
+	ProcPtr				nmResp;
+	long				nmRefCon;
+} NMRec;
 
 
 /* ---------- */

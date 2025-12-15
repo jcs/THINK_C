@@ -9,6 +9,8 @@
 /* comment this out if you don't need floating point numeric support */
 #define	_FORMAT_FP_
 
+#include "config.h"
+
 #ifndef _stdioh_
 #include "stdio.h"
 #endif
@@ -23,6 +25,31 @@
 
 #ifndef _setjmph_
 #include "setjmp.h"
+#endif
+
+#ifndef _math_
+#include "Math.h"
+#endif
+
+#ifdef _MC68881_
+/* conversion from 68881 to SANE extended type */
+static void x96tox80(x96, x80)
+register Extended96 *x96;
+register Extended80 *x80;
+
+{
+	(*x80).exponent = (*x96).exponent;
+	(*x80).mantissa = (*x96).mantissa;
+}
+
+#define _tox80() x96tox80(doublep, &x80);
+#define _ToDecimal() fp68k(&_decform_, &x80, &_decimal_, FFEXT+FOB2D)
+
+#else
+
+#define _tox80()
+#define _ToDecimal() fp68k(&_decform_, doublep, &_decimal_, FFEXT+FOB2D)
+
 #endif
 
 /* it turns out that defining min, max, and isdigit as follows works pretty
@@ -182,12 +209,19 @@ char *floatbufferp;
 DecForm _decform_;	/* information record for conversion */
 Decimal _decimal_;	/* intermediate record */
 
+#ifdef _MC68881_
+Extended80 x80;
+#endif
+
+	/* convert double to Extended80 (as defined in Math881.h) */
+	_tox80();
+	
 	/* convert binary to decimal record */
 	
 	_decform_.style = style;			
 	_decform_.digits = digits;
 	
-	fp68k(&_decform_, doublep, &_decimal_, FFEXT+FOB2D);
+	_ToDecimal();
 	
 	/* decimal record to string */
 	
@@ -590,6 +624,37 @@ evaluate:
 					}
 					argument += sizeof (int);
 					break;
+
+		case 'p':
+			{register char *char_ptr;
+
+					/* get the length of the string */
+					char_ptr = *((char **)argument);
+					length = *char_ptr++;
+					argument += sizeof(char_ptr);
+					
+					/* check for truncation */
+					if (do_precision)
+						if (length > precision) length = precision;
+
+					/* set width to padding width */
+					if ((width -= length) < 0) width = 0;
+					
+					if (left_justify)
+					{
+						while (--length >= 0)
+							(*outputx)(*char_ptr++);
+							
+						padd(BLANKS, width);
+					}
+					else
+					{
+						padd(zero_fill, width);
+						while (--length >= 0)
+							(*outputx)(*char_ptr++);
+					}
+                        break;
+            	}
 
 		case 's':
 			{register char *char_ptr;

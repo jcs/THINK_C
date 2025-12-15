@@ -48,6 +48,14 @@ int	fputc(c,who)
 {
 	ioParam	pb;			/* my parameter block for PB's	*/
 
+	if (who->StdStream)
+	{
+		stdwsave(who, &saverec);
+		putch(c);				/* put char directly to the screen	*/
+		stdwrestore(who, &saverec);
+		return(c);			/* never an error on fputc(stdout).	*/
+	}
+
 	if ((!who)||(!who->InUse)||(!who->wr))	/* error if file not open	*/
 		{
 		if (!who->wr)
@@ -57,14 +65,6 @@ int	fputc(c,who)
 		return(EOF);
 	}
 
-
-	if (who->StdStream)
-	{
-		stdwsave(who, &saverec);
-		putch(c);				/* put char directly to the screen	*/
-		stdwrestore(who, &saverec);
-		return(c);			/* never an error on fputc(stdout).	*/
-	}
 
 	if (who->fpos>(BUFSIZ-1))
 		if (write_to_buffer(who))
@@ -83,7 +83,7 @@ int	fputs(s,who)
 	register FILE *who;
 
 {
-	register int	 c;
+	register unsigned char c;
 
 	if ((!who)||(!who->InUse)||(!who->wr))	/* error if file not open	*/
 	{
