@@ -17,7 +17,7 @@
 	
 /* #define _NonMacScreen_ */
 
-#include "config.h"
+#define _HALFWINDOW_
 
 #ifndef _stdioh_
 #include "stdio.h"
@@ -152,8 +152,7 @@ void do_exit()
 		watch = **GetCursor(watchCursor);
 		SetCursor(&watch);
 		_click_on = false;
-		onexit_handler(); /* make sure other onexit routines get called */
-		ExitToShell();
+		exit(0);
 }
 
 static
@@ -684,10 +683,10 @@ register char *begp, *p;
 
 /* RMS 4/20/88 */
 /* procedure to determine if MultiFinder is running by checking for the
-existence of the WaitNextEvent() trap */
+existence of the _OSDispatch trap */
 
 static int MFIsRunning()
-{	/* $8F is for _MFDispatch, $9F is the unimplemented trap */
+{	/* $8F is for _OSDispatch, $9F is the unimplemented trap */
 	return (GetTrapAddress(0x8FL) != GetTrapAddress(0x9FL));
 }
 
@@ -966,7 +965,7 @@ eventinfo et;
 	/* make sure all exit routines have been called before we
 		do anything */
 
-	onexit_handler();
+	_exiting(1);
 	
 	/* if (emptyrgn) DisposeRgn(emptyrgn); - need not bother since the
 		entire application heap should be vaporized shortly */

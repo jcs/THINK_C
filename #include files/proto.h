@@ -46,7 +46,7 @@ long int labs(long int x);
 double ldexp(double x, int n);
 double log(double x);
 double log10(double x);
-double modf(double x,int *nptr);
+double modf(double x, double *nptr);
 double pow(double x, double y);
 int rand(void);
 double sin(double x);

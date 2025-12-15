@@ -31,10 +31,6 @@ extern Boolean _echo;
 
 int (*_key_int_sig_func_)() = 0;
 
-extern long ATrapHandler : 0x28;
-
-#define DebuggerIn() (((long)ATrapHandler & Lo3Bytes) < (long)((long)ROMBase & Lo3Bytes))
-
 /* pdg - 6/18/86 - completely revised command character handling of the
 					following function to allow control characters to be
 					easily generated from the keyboard */
@@ -163,15 +159,7 @@ nextevent:
 			case 'C':
 			case '.':
 						if ((long)_key_int_sig_func_ == SIG_DFL)
-						{
-							/* call debugger if loaded, then
-								(or otherwise) depart */
-	
-							if (DebuggerIn())
-								Debugger();
-
-							ExitToShell();
-						}
+							abort();
 						
 						_key_int_sig_func_ = (void*) SIG_DFL;
 						(*_temp_key_int_sig_func_)(SIGINT);

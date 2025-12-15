@@ -9,13 +9,22 @@
 char *CtoPstr();
 
 
+static void
+_exec(path)
+char *path;
+{
+	_exiting(1);
+	Launch(0, CtoPstr(path));
+}
+
+
 #line 0 execl
 
 execl(path, arg)
 char *path, *arg;
 {	/* designed for launching application with arg0, arg1, ..., argn */
 
-	Launch(0, CtoPstr(path));
+	_exec(path);
 }
 
 #line 0 execv
@@ -23,7 +32,7 @@ char *path, *arg;
 execv(path, argv)
 char *path, *argv[];
 {
-	Launch(0, CtoPstr(path));
+	_exec(path);
 }
 
 #line 0 execle
@@ -33,7 +42,7 @@ char *path, *arg;
 {
 	/* launch application with arg0, arg1, ..., argn, 0, env */
 
-	Launch(0, CtoPstr(path));
+	_exec(path);
 }
 
 #line 0 execve
@@ -41,6 +50,6 @@ char *path, *arg;
 execve(path, argv, envp)
 char *path, *argv[], *envp[];
 {
-	Launch(0, CtoPstr(path));
+	_exec(path);
 }
 

@@ -7,10 +7,19 @@
 	
 	For details, refer to Harbison & Steele's "C: A Reference Manual",
 	Chapter 11.
+	
+	Two versions of each function are defined by this library:  an
+	error-checking version (e.g. "sin") and a non-error-checking
+	version (e.g. "_sin").
+	
+	The non-underscore names can be made to refer to the non-error-
+	checking functions by #defining _NOERRORCHECK_ before #including
+	"math.h".  Doing so in THIS file suppresses the definitions of
+	the error-checking versions of the functions altogether.
 
 */
 
-#include "config.h"
+/*#define _NOERRORCHECK_*/
 #include "Math.h"
 
 /* useful constants */
@@ -300,6 +309,18 @@ register double x;
 {
 	DomainCheck(x <= 0, MinusMax);
 	return(_log10(x));
+}
+
+
+/*
+ *  modf - split a floating number into fraction/integer
+ *
+ */
+
+double modf(x, nptr)
+double x, *nptr;
+{
+	return(_modf(x, nptr));
 }
 
 

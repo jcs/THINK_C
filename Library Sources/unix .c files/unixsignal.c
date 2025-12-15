@@ -9,27 +9,10 @@
 
 extern int errno;
 extern int (*_key_int_sig_func_)();
+extern void abort();
 
 static void *sigptr[_SIGMAX+1]; /* array of signal pointers, initially 0 */
 static char _initsigterm = 0;	/* flag for special SIGTERM set up */
-
-extern long ATrapHandler : 0x28;
-extern long ROMBase : 0x2AE;
-extern long Lo3Bytes : 0x31A;
-
-#define DebuggerIn() ((ATrapHandler & Lo3Bytes) < (ROMBase & Lo3Bytes))
-
-#line 0 bugout
-
-static void bugout()
-{
-	/* call debugger if loaded, then (or otherwise) depart */
-	
-	if (DebuggerIn())
-		Debugger();
-
-	ExitToShell();
-}
 
 #line 0 dosigterm
 
@@ -66,7 +49,7 @@ int (*_last_sig_func_)();
 				/* see if user wants to cause an exit on SIGINT */
 
 				if ((long)func == SIG_DFL)
-					_key_int_sig_func_ = (void*) bugout;
+					_key_int_sig_func_ = (void*) abort;
 				else
 					if ((long)func == SIG_IGN)
 						_key_int_sig_func_ = 0; /* eliminate any set function */
@@ -82,7 +65,7 @@ int (*_last_sig_func_)();
 				if (!_initsigterm)
 				{
 					_initsigterm = 1;
-					onexit(dosigterm);
+					_onexit(dosigterm);
 				}
 	default:
 				if ((sig > 0) && (sig <= _SIGMAX))
@@ -92,7 +75,7 @@ int (*_last_sig_func_)();
 					/* see if user wants to cause an exit on signal */
 	
 					if ((long)func == SIG_DFL)
-						sigptr[sig] = (void*) bugout;
+						sigptr[sig] = (void*) abort;
 					else
 						if ((long)func == SIG_IGN)
 							sigptr[sig] = 0; /* eliminate any set function */
