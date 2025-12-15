@@ -2,9 +2,10 @@
 /*
  *  FontMgr.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -14,27 +15,6 @@
 #ifndef	_MacTypes_
 #include "MacTypes.h"
 #endif
-
-/*  font numbers  */
-enum {
-	systemFont,
-	applFont,
-	newYork,
-	geneva,
-	monaco,
-	venice,
-	london,
-	athens,
-	sanFran,
-	toronto,
-	cairo = 11,
-	losAngeles,
-	times = 20,
-	helvetica,
-	courier,
-	symbol,
-	taliesin
-};
 					
 #define propFont	0x9000
 #define prpFntH			0x9001
@@ -47,6 +27,12 @@ enum {
 #define fontWid		0xACB0
 
 #define fMgrCtl1	8
+
+enum {
+	fontSubErr = -66,
+	fontNotDeclared,
+	fontDecError
+};
 
 
 typedef struct FMInput
@@ -108,6 +94,51 @@ typedef struct FMetricRec {
 	Fixed		widMax;
 	Handle		wTabHandle;
 } FMetricRec;
+
+typedef struct WidEntry {
+    short		widStyle;
+} WidEntry;
+
+typedef struct WidTable {
+    short		numWidths;
+} WidTable;
+
+typedef struct AsscEntry {
+    short		fontSize;
+    short		fontStyle;
+    short		fontID;
+} AsscEntry;
+
+typedef struct FontAssoc {
+    short numAssoc;
+} FontAssoc;
+
+typedef struct StyleTable {
+    short		fontClass;
+    long		offset;
+    long		reserved;
+    char		indexes[48];
+} StyleTable;
+
+typedef struct NameTable {
+    short		stringCount;
+    Str255		baseFontName;
+} NameTable;
+
+typedef struct KernPair {
+    char		kernFirst;
+    char		kernSecond;
+    short		kernWidth;
+} KernPair;
+
+typedef struct KernEntry {
+    short		kernLength;
+    short		kernStyle;
+} KernEntry;
+
+typedef struct KernTable {
+    short		numKerns;
+} KernTable;
 
 typedef struct FamRec {
 	int			ffFlags;

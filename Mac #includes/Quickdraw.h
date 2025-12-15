@@ -2,9 +2,10 @@
 /*
  *  Quickdraw.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -60,6 +61,27 @@ enum {
 	yellowBit,
 	magentaBit,
 	cyanBit
+};
+
+/* font numbers */
+enum {
+	systemFont,
+	applFont,
+	newYork,
+	geneva,
+	monaco,
+	venice,
+	london,
+	athens,
+	sanFran,
+	toronto,
+	cairo = 11,
+	losAngeles,
+	times = 20,
+	helvetica,
+	courier,
+	symbol,
+	mobile
 };
 
 typedef	char QDByte, *QDPtr, **QDHandle;

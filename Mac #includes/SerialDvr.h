@@ -2,9 +2,10 @@
 /*
  *  SerialDvr.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -52,14 +53,14 @@
 typedef enum { sPortA, sPortB } SPortSel;
 
 /* refNums for the serial ports */
-#define	AinRefNum	-6
-#define	AoutRefNum	-7
-#define	BinRefNum	-8
-#define	BoutRefNum	-9
+#define	AinRefNum	(-6)
+#define	AoutRefNum	(-7)
+#define	BinRefNum	(-8)
+#define	BoutRefNum	(-9)
 
 /* errors */
-#define rcvrErr 	 -89
-#define breakRecd	 -90
+#define rcvrErr 	 (-89)
+#define breakRecd	 (-90)
 
 
 typedef	struct		

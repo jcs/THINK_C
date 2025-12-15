@@ -2,6 +2,8 @@
 /*
  *  SetUpA4.h
  *
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  This defines "SetUpA4()" and "RestoreA4()" routines that will work
  *  in all A4-based projects.
  *

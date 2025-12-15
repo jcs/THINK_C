@@ -1,7 +1,10 @@
 
-
-/*  ----- asm.h: definitions useful with inline assembly -----  */
-
+/*
+ *  asm.h - definitions useful with inline assembly
+ *
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
+ */
 
 #ifndef __asm__
 #define __asm__

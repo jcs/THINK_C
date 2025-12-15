@@ -2,9 +2,10 @@
 /*
  *  EventMgr.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -71,7 +72,7 @@ enum {
 
 /* results returned by PostEvent	*/
 /*	#define	noErr		0		*/
-#define EvtNotEnb		1
+#define evtNotEnb		1
 
 
 typedef struct EventRecord 

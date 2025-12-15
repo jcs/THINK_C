@@ -2,9 +2,10 @@
 /*
  *  SlotMgr.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -240,8 +241,66 @@ enum {
 	smPriInitErr = -293,
 	smPRAMInitErr,
 	smSRTInitErr,
-	smSDMInitErr
+	smSDMInitErr,
+	siInitSDTblErr = 1,
+	siInitVBLQsErr,
+	siInitSPTblErr,
+	sdmJTInitErr = 10,
+	sdmInitErr,
+	sdmSRTInitErr,
+	sdmPRAMInitErr,
+	sdmPriInitErr
 };
+#define svTempDisable	(-32768)
+#define svDisabled		(-32640)
+
+
+/*  SlotManager calls  */
+
+pascal OSErr SReadByte(SpBlockPtr)			= { 0x205F, 0x7000, 0xA06E, 0x3E80 }; 
+pascal OSErr SReadWord(SpBlockPtr)			= { 0x205F, 0x7001, 0xA06E, 0x3E80 }; 
+pascal OSErr SReadLong(SpBlockPtr)			= { 0x205F, 0x7002, 0xA06E, 0x3E80 }; 
+pascal OSErr SGetCString(SpBlockPtr)		= { 0x205F, 0x7003, 0xA06E, 0x3E80 }; 
+pascal OSErr SGetBlock(SpBlockPtr)			= { 0x205F, 0x7005, 0xA06E, 0x3E80 }; 
+pascal OSErr SFindStruct(SpBlockPtr)		= { 0x205F, 0x7006, 0xA06E, 0x3E80 }; 
+pascal OSErr SReadStruct(SpBlockPtr)		= { 0x205F, 0x7007, 0xA06E, 0x3E80 }; 
+pascal OSErr SReadInfo(SpBlockPtr)			= { 0x205F, 0x7010, 0xA06E, 0x3E80 }; 
+pascal OSErr SReadPRAMRec(SpBlockPtr)		= { 0x205F, 0x7011, 0xA06E, 0x3E80 }; 
+pascal OSErr SPutPRAMRec(SpBlockPtr)		= { 0x205F, 0x7012, 0xA06E, 0x3E80 }; 
+pascal OSErr SReadFHeader(SpBlockPtr)		= { 0x205F, 0x7013, 0xA06E, 0x3E80 }; 
+pascal OSErr SNextSRsrc(SpBlockPtr)			= { 0x205F, 0x7014, 0xA06E, 0x3E80 }; 
+pascal OSErr SNextTypeSRsrc(SpBlockPtr)		= { 0x205F, 0x7015, 0xA06E, 0x3E80 }; 
+pascal OSErr SRsrcInfo(SpBlockPtr)			= { 0x205F, 0x7016, 0xA06E, 0x3E80 }; 
+pascal OSErr SCkCardStat(SpBlockPtr)		= { 0x205F, 0x7018, 0xA06E, 0x3E80 }; 
+pascal OSErr SReadDrvrName(SpBlockPtr)		= { 0x205F, 0x7019, 0xA06E, 0x3E80 }; 
+pascal OSErr SFindDevBase(SpBlockPtr)		= { 0x205F, 0x701B, 0xA06E, 0x3E80 }; 
+pascal OSErr SFindBigDevBase(SpBlockPtr)	= { 0x205F, 0x701C, 0xA06E, 0x3E80 }; 
+pascal OSErr InitSDeclMgr(SpBlockPtr)		= { 0x205F, 0x7020, 0xA06E, 0x3E80 }; 
+pascal OSErr SPrimaryInit(SpBlockPtr)		= { 0x205F, 0x7021, 0xA06E, 0x3E80 }; 
+pascal OSErr SCardChanged(SpBlockPtr)		= { 0x205F, 0x7022, 0xA06E, 0x3E80 }; 
+pascal OSErr SExec(SpBlockPtr)				= { 0x205F, 0x7023, 0xA06E, 0x3E80 }; 
+pascal OSErr SOffsetData(SpBlockPtr)		= { 0x205F, 0x7024, 0xA06E, 0x3E80 }; 
+pascal OSErr SInitPRAMRecs(SpBlockPtr)		= { 0x205F, 0x7025, 0xA06E, 0x3E80 }; 
+pascal OSErr SReadPBSize(SpBlockPtr)		= { 0x205F, 0x7026, 0xA06E, 0x3E80 }; 
+pascal OSErr SCalcStep(SpBlockPtr)			= { 0x205F, 0x7028, 0xA06E, 0x3E80 }; 
+pascal OSErr SInitSRsrcTable(SpBlockPtr)	= { 0x205F, 0x7029, 0xA06E, 0x3E80 }; 
+pascal OSErr SSearchSRT(SpBlockPtr)			= { 0x205F, 0x702A, 0xA06E, 0x3E80 }; 
+pascal OSErr SUpdateSRT(SpBlockPtr)			= { 0x205F, 0x702B, 0xA06E, 0x3E80 }; 
+pascal OSErr SCalcSPointer(SpBlockPtr)		= { 0x205F, 0x702C, 0xA06E, 0x3E80 }; 
+pascal OSErr SGetDriver(SpBlockPtr)			= { 0x205F, 0x702D, 0xA06E, 0x3E80 }; 
+pascal OSErr SPtrToSlot(SpBlockPtr)			= { 0x205F, 0x702E, 0xA06E, 0x3E80 }; 
+pascal OSErr SFindSInfoRecPtr(SpBlockPtr)	= { 0x205F, 0x702F, 0xA06E, 0x3E80 }; 
+pascal OSErr SFindSRsrcPtr(SpBlockPtr)		= { 0x205F, 0x7030, 0xA06E, 0x3E80 }; 
+pascal OSErr SDeleteSRTRec(SpBlockPtr)		= { 0x205F, 0x7031, 0xA06E, 0x3E80 }; 
+
+/* synonyms */
+#define SGetcString			SGetCString
+#define SNextsRsrc			SNextSRsrc
+#define SNextTypesRsrc		SNextTypeSRsrc
+#define SInitsRsrcTable		SInitSRsrcTable
+#define SCalcsPointer		SCalcSPointer
+#define SFindsInfoRecPtr	SFindSInfoRecPtr
+#define SFindsRsrcPtr		SFindSRsrcPtr
 
 
 #endif _SlotMgr_

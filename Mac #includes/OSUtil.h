@@ -2,9 +2,10 @@
 /*
  *  OSUtil.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -48,7 +49,10 @@ enum { macXLMachine, macMachine };
 enum { OSTrap, ToolTrap };
 
 /* serial port use */
-enum { useFree, useATalk, useASync };
+enum { useFree, useATalk, useASync, useExtClk, useMIDI };
+
+/* RelString result */
+enum { sortsBefore = -1, sortsEqual, sortsAfter };
 
 typedef	struct	
 	{
@@ -94,10 +98,14 @@ typedef	struct
 enum { false32b, true32b };
 
 
-/*  access A5 from interrupt level  */
+/*  access A5 from interrupt level (old way)  */
 #define SetUpA5()		asm {	move.l	a5,-(sp)	\
 								move.l	0x904,a5	}
 #define RestoreA5()		asm {	move.l	(sp)+,a5	}
+
+/*  access A5 from interrupt level (new way)  */
+pascal long SetCurrentA5(void) = { 0x2E8D, 0x2A78, 0x0904 }; 
+pascal long SetA5(long) = { 0x2F4D, 0x0004, 0x2A5F }; 
 
 
 /* ---------- SysEnvirons ---------- */
@@ -123,7 +131,8 @@ enum {
 	env512KE,
 	envMacPlus,
 	envSE,
-	envMacII
+	envMacII,
+	envMacIIx
 };
 
 /*  CPU types  */
@@ -131,7 +140,8 @@ enum {
 	envCPUUnknown,
 	env68000,
 	env68010,
-	env68020
+	env68020,
+	env68030
 };
 
 /*  keyboard types  */
@@ -146,10 +156,15 @@ enum {
 
 /*  error codes  */
 enum {
-	envSelTooBig = -5502,
-	envBadSel,
+	envVersTooBig = -5502,
+	envBadVers,
 	envNotPresent
 };
+
+
+#define curSysEnvVers	1
+#define envSelTooBig	envVersTooBig
+#define envBadSel		envBadVers
 
 
 /* ---------- Deferred Task Manager ---------- */

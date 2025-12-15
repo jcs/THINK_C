@@ -2,9 +2,10 @@
 /*
  *  MemoryMgr.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -31,7 +32,8 @@ enum {
 	memAdrErr,
 	nilHandleErr,
 	memFullErr,
-	memROZErr = -99
+	memROZErr = -99,
+	memROZWarn = -99
 };
 
 typedef	struct 
@@ -67,6 +69,12 @@ pascal Handle GZSaveHnd();
 pascal Ptr TopMem();
 pascal Ptr GetApplLimit();
 pascal Handle NewEmptyHandle();
+pascal Handle NewHandleSys(); 
+pascal Handle NewHandleClear(); 
+pascal Handle NewHandleSysClear(); 
+pascal Ptr NewPtrSys(); 
+pascal Ptr NewPtrClear(); 
+pascal Ptr NewPtrSysClear(); 
 
 /*  low-memory globals  */
 extern Ptr MemTop : 0x108;

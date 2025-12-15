@@ -2,9 +2,10 @@
 /*
  *  PrintMgr.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -29,8 +30,8 @@ enum { bDevCItoh = 1, bDevDaisy, bDevLaser };
 #define iPrBitsCtl				 4
 #define lScreenBits		0x00000000
 #define lPaintBits		0x00000001
-#define lHiScreenBits	0x00000010
-#define lHiPaintBits	0x00000011
+#define lHiScreenBits	0x00000002
+#define lHiPaintBits	0x00000003
 #define iPrIOCtl				 5
 #define iPrEvtCtl				 6
 #define lPrEvtAll		0x0002FFFD

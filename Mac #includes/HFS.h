@@ -2,9 +2,10 @@
 /*
  *  HFS.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -15,6 +16,13 @@
 #ifndef	_FileMgr_
 #include "FileMgr.h"
 #endif
+
+
+/*  GetCatInfo stuff  */
+#define ioDirFlg	3
+#define ioDirMask	0x10
+#define fsRtParID	1
+#define fsRtDirID	2
 
 
 typedef struct {
@@ -90,10 +98,59 @@ typedef struct {
 	long			ioVFndrInfo[8];
 } HVolumeParam;
 
+typedef struct {
+	STANDARD_PBHEADER 
+	int				filler3;
+	int				ioDenyModes;
+	int				filler4;
+	SignedByte		filler5;
+	SignedByte		ioACUser;
+	long			filler6;
+	long			ioACOwnerID;
+	long			ioACGroupID;
+	long			ioACAccess;
+} AccessParam;
+
+typedef struct {
+	STANDARD_PBHEADER 
+	int				filler7;
+	int				ioObjType;
+	Ptr				ioObjNamePtr;
+	long			ioObjID;
+	long			ioReqCount;
+	long			ioActCount;
+} ObjParam;
+
+typedef struct {
+	STANDARD_PBHEADER 
+	int				ioDstVRefNum;
+	int				filler8;
+	Ptr				ioNewName;
+	Ptr				ioCopyName;
+	long			ioNewDirID;
+	long			filler14;
+	long			filler15;
+	long			ioDirID;
+} CopyParam;
+
+typedef struct {
+	STANDARD_PBHEADER
+	int				filler1;
+	int				ioWDIndex;
+	long			ioWDProcID;
+	int				ioWDVRefNum;
+	int				filler2[7];
+	long			ioWDDirID;
+} WDParam, WDPBRec, *WDPBPtr;
+
 typedef union {
 	HIOParam		ioParam;
 	HFileParam		fileParam;
 	HVolumeParam	volumeParam;
+	AccessParam		accessParam;
+	ObjParam		objParam;
+	CopyParam		copyParam;
+	WDParam			wdParam;
 } HParamBlockRec, *HParmBlkPtr;
 
 
@@ -104,7 +161,7 @@ typedef struct {
 	SignedByte		filler1;
 	int				ioFDirIndex;
 	SignedByte		ioFlAttrib;
-	SignedByte		filler2;
+	SignedByte		ioACUser;
 	FInfo			ioFlFndrInfo;
 	long			ioDirID;
 	int				ioFlStBlk;
@@ -128,7 +185,7 @@ typedef struct {
 	SignedByte		filler1;
 	int				ioFDirIndex;
 	SignedByte		ioFlAttrib;
-	SignedByte		filler2;
+	SignedByte		ioACUser;
 	DInfo			ioDrUsrWds;
 	long			ioDrDirID;
 	int				ioDrNmFls;
@@ -155,17 +212,6 @@ typedef struct {
 	long			filler3[2];
 	long			ioDirID;
 } CMovePBRec, *CMovePBPtr;
-
-
-typedef struct {
-	STANDARD_PBHEADER
-	int				filler1;
-	int				ioWDIndex;
-	long			ioWDProcID;
-	int				ioWDVRefNum;
-	int				filler2[7];
-	long			ioWDDirID;
-} WDPBRec, *WDPBPtr;
 
 
 typedef struct {

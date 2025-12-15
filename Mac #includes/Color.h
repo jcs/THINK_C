@@ -2,9 +2,10 @@
 /*
  *  Color.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -16,7 +17,20 @@
 #endif
 
 
-#define invalColReq		-1			/* invalid color table request */
+#define invalColReq		(-1)
+
+/*  transfer modes  */
+
+enum {
+	blend = 32,
+	addPin,
+	addOver,
+	subPin,
+	transparent,
+	addMax, adMax = addMax,
+	subOver,
+	addMin, adMin = addMin
+};
 
 /* VALUES FOR GDType */
 
@@ -35,6 +49,7 @@
 #define scrnActive		15
 
 #define hiliteBit		7
+#define pHiliteBit		0
 
 #define defQDColors     127
 
@@ -54,10 +69,11 @@ typedef ColorSpec CSpecArray[1];		/* array [0..0] of ColorSpec */
 
 typedef struct ColorTable{
 	long			ctSeed;
-	short			transIndex;
+	short			ctFlags;
 	short			ctSize;
 	CSpecArray		ctTable;
 } ColorTable, *CTabPtr, **CTabHandle;
+#define transIndex ctFlags
 
 typedef struct MatchRec{
 	unsigned short	red;
@@ -247,10 +263,11 @@ typedef struct ReqListRec{
 #define		pmAnimated		4
 #define		pmExplicit		8
 
-	/* CUpdates constants */
-#define		pmAllCUpdates	0xC000
-#define		pmBackCUpdates	0x8000
-#define		pmFrontCUpdates	0x4000
+	/* NSetPalette update constants */
+#define		pmNoUpdates		0x8000
+#define		pmBkUpdates		0xA000
+#define		pmFgUpdates		0xC000
+#define		pmAllUpdates	0xE000
 			
 typedef struct ColorInfo{
 		RGBColor	ciRGB;
@@ -299,6 +316,7 @@ typedef struct CMYColor {
 /*  error codes  */
 
 enum {
+	rgnTooBigErr = -500,
 	cResErr = -156,
 	cDevErr,
 	cProtectErr,
@@ -346,6 +364,7 @@ extern char HiliteMode : 0x938;
 extern GDHandle MainDevice : 0x8A4;
 extern GDHandle DeviceList : 0x8A8;
 extern GDHandle TheGDevice : 0xCC8;
+extern CGrafPtr WMgrCPort : 0xD2C;
 
 
 #endif _Color_

@@ -2,9 +2,10 @@
 /*
  *  SoundMgr.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -20,12 +21,15 @@
 #define soundListRsrc		'snd '
 
 enum {
-	noteSynth = 2,
-	waveTableSynth,
-	midiSynth,
-	sampledSynth
+	noteSynth = 1,
+	waveTableSynth = 3,
+	sampledSynth = 5,
+	midiSynthIn = 7,
+	midiSynthOut = 9
 };
 
+#define midiInitChanFilter	0x10
+#define midiInitRawMode		0x100
 #define twelfthRootTwo		1.05946309434
 
 
@@ -46,6 +50,9 @@ enum {
 	howOftenCmd,
 	wakeUpCmd,
 	availableCmd,
+	versionCmd,
+	scaleCmd = 30,
+	tempoCmd,
 	noteCmd = 40,
 	restCmd,
 	freqCmd,
@@ -61,6 +68,7 @@ enum {
 
 #define setPtrBit			0x8000
 #define stdQLength			128
+#define dataPointerFlag		0x8000
 
 
 /* Error codes */
@@ -85,9 +93,9 @@ enum {
 #define initSRate44k		0x30
 #define initMono			0x80
 #define initStereo			0xC0
+#define firstSoundFormat	1
 
-
-/*typedef	long				Time;				/* in half milliseconds */
+/*typedef long Time;*/
 #define infiniteTime		0x7FFFFFFF
 
 

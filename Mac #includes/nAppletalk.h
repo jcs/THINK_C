@@ -2,9 +2,10 @@
 /*
  *  nAppletalk.h
  *
- *  Copyright (c) 1988 Symantec Corporation.
+ *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *
  *  These interfaces are based on material copyrighted
- *  by Apple Computer, Inc., 1985, 1986, 1987, 1988.
+ *  by Apple Computer, Inc., 1985-1989.
  *
  */
 
@@ -80,7 +81,7 @@ enum {
 	afpAddCmt,
 	afpRmvCmt,
 	afpGetCmt,
-	afpPAddIcon = 192
+	afpAddIcon = 192
 };
 
 
@@ -103,7 +104,9 @@ enum {
 /*  AFP error codes  */
 
 enum {
-	afpIconTypeError = -5030,
+	afpObjectLocked = -5032,
+	afpVolLocked,
+	afpIconTypeError,
 	afpDirNotFound,
 	afpCantRename,
 	afpServerGoingDown,
