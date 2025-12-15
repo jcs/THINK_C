@@ -2,11 +2,11 @@
 /*
  *  ctype.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_ctype
+#pragma once
 
 int isalnum(int);
 int isalpha(int);

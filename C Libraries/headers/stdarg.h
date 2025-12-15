@@ -2,11 +2,11 @@
 /*
  *  stdarg.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_stdarg
+#pragma once
 
 typedef void *va_list;
 

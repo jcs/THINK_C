@@ -2,7 +2,7 @@
 /*
  *  perror.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -15,8 +15,7 @@ static void error(FILE *, int);
 
 
 void
-perror(s)
-char *s;
+perror(const char *s)
 {
 	int i = errno;
 	
@@ -28,8 +27,7 @@ char *s;
 
 
 char *
-strerror(i)
-int i;
+strerror(int i)
 {
 	FILE f;
 	static char buf[20];
@@ -40,9 +38,7 @@ int i;
 
 
 static void
-error(fp, i)
-FILE *fp;
-int i;
+error(FILE *fp, int i)
 {
 	fprintf(fp, "Error %d", i);
 }

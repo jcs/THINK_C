@@ -2,25 +2,19 @@
 /*
  *  time.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_time
+#pragma once
 
 #define CLOCKS_PER_SEC		60
 
-#ifndef NULL
 #define NULL		((void *) 0)
-#endif
 
 typedef unsigned long clock_t;
 typedef unsigned long time_t;
-
-#ifndef __size_t
-#define __size_t
-typedef unsigned long size_t;
-#endif
+#include "size_t.h"
 
 struct tm {
 	int				tm_sec;
@@ -39,8 +33,8 @@ double difftime(time_t, time_t);
 time_t mktime(struct tm *);
 time_t time(time_t *);
 
-char *asctime(struct tm *);
-char *ctime(time_t *);
-struct tm *gmtime(time_t *);
-struct tm *localtime(time_t *);
-size_t strftime(char *, size_t, char *, struct tm *);
+char *asctime(const struct tm *);
+char *ctime(const time_t *);
+struct tm *gmtime(const time_t *);
+struct tm *localtime(const time_t *);
+size_t strftime(char *, size_t, const char *, const struct tm *);

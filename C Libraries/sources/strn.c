@@ -2,17 +2,15 @@
 /*
  *  strn.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-char *strncpy(void);
-char *strncat(void);
-int strncmp(void);
+#pragma options(!require_protos)
 
 
 char *
-strncpy(/* char *s1, char *s2, size_t n */)
+strncpy(/* char *s1, const char *s2, size_t n */)
 {
 	asm {
 		move.l	4(sp),d0		;  D0.L = result
@@ -30,7 +28,7 @@ strncpy(/* char *s1, char *s2, size_t n */)
 
 
 char *
-strncat(/* char *s1, char *s2, size_t n */)
+strncat(/* char *s1, const char *s2, size_t n */)
 {
 	asm {
 		move.l	4(sp),d0		;  D0.L = result
@@ -51,7 +49,7 @@ strncat(/* char *s1, char *s2, size_t n */)
 
 
 int
-strncmp(/* char *s1, char *s2, size_t n */)
+strncmp(/* const char *s1, const char *s2, size_t n */)
 {
 	asm {
 		moveq	#0,d0			;  D0.L = result

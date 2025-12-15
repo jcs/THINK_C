@@ -2,34 +2,29 @@
 /*
  *  ferror.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
 #include "stdio.h"
 
 
-#undef ferror
 int
-ferror(fp)
-FILE *fp;
+(ferror)(FILE *fp)
 {
-	return(fp->err);
+	return(ferror(fp));
 }
 
 
-#undef feof
 int
-feof(fp)
-FILE *fp;
+(feof)(FILE *fp)
 {
-	return(fp->eof);
+	return(feof(fp));
 }
 
 
 void
-clearerr(fp)
-FILE *fp;
+clearerr(FILE *fp)
 {
 	fp->eof = fp->err = 0;
 }

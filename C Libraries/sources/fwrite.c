@@ -2,7 +2,7 @@
 /*
  *  fwrite.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -14,10 +14,7 @@
 
 
 size_t
-fwrite(ptr, size, count, fp)
-void *ptr;
-size_t size, count;
-register FILE *fp;
+fwrite(const void *ptr, size_t size, size_t count, FILE *fp)
 {
 	register size_t nbytes = size * count, n;
 	int err;
@@ -36,7 +33,7 @@ register FILE *fp;
 			n = nbytes;
 			if (fp->size > 1)
 				n -= n % fp->size;
-			fp->ptr = ptr;
+			fp->ptr = (void *) ptr;
 			fp->pos += fp->cnt = n;
 			err = __write(fp);
 			__reset(fp);

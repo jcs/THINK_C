@@ -2,14 +2,15 @@
 /*
  *  time.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
+
+#include <MacHeaders>
 
 #include "time.h"
 #include "stdio.h"
 #include "string.h"
-#include <OSUtil.h>
 
 static void copy_in(struct tm *);
 static void copy_out(struct tm *);
@@ -39,7 +40,7 @@ static char *monthname[] = {
  */
 
 clock_t
-clock()
+clock(void)
 {
 	return(TickCount());
 }
@@ -51,8 +52,7 @@ clock()
  */
 
 double
-difftime(time1, time0)
-time_t time1, time0;
+difftime(time_t time1, time_t time0)
 {
 	if (time0 > time1)
 		return(- (double) (time0 - time1));
@@ -66,8 +66,7 @@ time_t time1, time0;
  */
 
 time_t
-mktime(t)
-struct tm *t;
+mktime(struct tm *t)
 {
 	time_t when;
 
@@ -90,8 +89,7 @@ struct tm *t;
  */
 
 time_t
-time(timer)
-time_t *timer;
+time(time_t *timer)
 {
 	time_t now = Time;
 	
@@ -107,8 +105,7 @@ time_t *timer;
  */
 
 char *
-asctime(t)
-register struct tm *t;
+asctime(const struct tm *t)
 {
 	static char buf[26];
 
@@ -123,8 +120,7 @@ register struct tm *t;
  */
 
 char *
-ctime(timer)
-time_t *timer;
+ctime(const time_t *timer)
 {
 	return(asctime(localtime(timer)));
 }
@@ -136,8 +132,7 @@ time_t *timer;
  */
 
 struct tm *
-gmtime(timer)
-time_t *timer;
+gmtime(const time_t *timer)
 {
 	return(NULL);		/*  no can do  */
 }
@@ -149,17 +144,11 @@ time_t *timer;
  */
 
 struct tm *
-localtime(timer)
-time_t *timer;
+localtime(const time_t *timer)
 {
 	static struct tm tm;
 	
-	asm {
-		movea.l	timer,a0
-		move.l	(a0),d0
-		lea		dt,a0
-		_Secs2Date
-	}
+	Secs2Date(*timer, &dt);
 	copy_out(&tm);
 	return(&tm);
 }
@@ -171,14 +160,11 @@ time_t *timer;
  */
 
 size_t
-strftime(target, max, fmt, t)
-char *target, *fmt;
-size_t max;
-register struct tm *t;
+strftime(char *target, size_t max, const char *fmt, register const struct tm *t)
 {
 	register size_t nwritten = 0, n;
 	register int c, i;
-	register char *s;
+	register const char *s;
 	char buf[26];
 	
 	for (c = *fmt; c; c = *++fmt) {
@@ -288,8 +274,7 @@ register struct tm *t;
  */
 
 static void
-copy_in(t)
-register struct tm *t;
+copy_in(register struct tm *t)
 {
 	register int n;
 	
@@ -346,8 +331,7 @@ register struct tm *t;
  */
 
 static void
-copy_out(t)
-register struct tm *t;
+copy_out(register struct tm *t)
 {
 		/*  copy/offset fields  */
 
@@ -382,8 +366,7 @@ register struct tm *t;
  */
 
 static short
-modulo(np, d)
-short *np, d;
+modulo(short *np, short d)
 {
 	asm {
 		movea.l	np,a1

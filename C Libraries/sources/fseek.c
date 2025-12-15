@@ -2,7 +2,7 @@
 /*
  *  fseek.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -11,10 +11,7 @@
 
 
 int
-fseek(fp, offset, whence)
-register FILE *fp;
-long offset;
-int whence;
+fseek(FILE *fp, long offset, int whence)
 {
 	long pos = fp->pos - fp->cnt;
 	
@@ -40,17 +37,14 @@ int whence;
 
 
 int
-fsetpos(fp, pos)
-FILE *fp;
-fpos_t *pos;
+fsetpos(FILE *fp, const fpos_t *pos)
 {
 	return(fseek(fp, *pos, SEEK_SET));
 }
 
 
 void
-rewind(fp)
-FILE *fp;
+rewind(FILE *fp)
 {
 	fseek(fp, 0, SEEK_SET);
 	fp->err = 0;
@@ -58,8 +52,7 @@ FILE *fp;
 
 
 long
-ftell(fp)
-register FILE *fp;
+ftell(FILE *fp)
 {
 	if (fp->refnum <= 0) {
 		errno = ENODEV;
@@ -70,9 +63,7 @@ register FILE *fp;
 
 
 int
-fgetpos(fp, pos)
-FILE *fp;
-fpos_t *pos;
+fgetpos(FILE *fp, fpos_t *pos)
 {
 	if (fp->refnum <= 0) {
 		errno = ENODEV;

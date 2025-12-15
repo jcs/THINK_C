@@ -2,7 +2,7 @@
 /*
  *  qsort.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -10,67 +10,49 @@
 
 static char *qBase;
 static size_t qSize;
-static int (*qCompare)();
+static __cmp_func qCompare;
 
 static int std_compare(size_t, size_t);
 static void std_swap(size_t, size_t);
 
 static void qsort1(size_t, size_t);
-static int (*q1Compare)();
-static void (*q1Swap)();
+static __cmp1_func q1Compare;
+static __swap1_func q1Swap;
 
 
 /* ---------- standard quicksort ---------- */
 
 
 void
-qsort(base, n, size, compare)
-void *base;
-size_t n, size;
-int (*compare)();
+qsort(void *base, size_t n, size_t size, __cmp_func compare)
 {
 	qBase = base;
-	qSize = (size + 1) & ~1;
+	qSize = size;
 	qCompare = compare;
 	_qsort(n, std_compare, std_swap);
 }
 
 
 static int
-std_compare(i, j)
-size_t i, j;
+std_compare(size_t i, size_t j)
 {
 	return((*qCompare)(qBase + i * qSize, qBase + j * qSize));
 }
 
 
 static void
-std_swap(i, j)
-size_t i, j;
+std_swap(size_t i, size_t j)
 {
-	register void *p = qBase + i * qSize;
-	register void *q = qBase + j * qSize;
+	register size_t size = qSize;
+	register void *p = qBase + i * size;
+	register void *q = qBase + j * size;
 	
 	asm {
-		move.l	qSize,d0
-@1		move.b	(p)+,d1
-		eor.b	d1,(q)+
-		subq.l	#1,d0
+@1		move.b	(p),d0
+		move.b	(q),(p)+
+		move.b	d0,(q)+
+		subq.l	#1,size
 		bne.s	@1
-	}
-	asm {
-		move.l	qSize,d0
-@2		move.b	-(q),d1
-		eor.b	d1,-(p)
-		subq.l	#1,d0
-		bne.s	@2
-	}
-	asm {
-		move.l	qSize,d0
-@3		move.b	(p)+,d1
-		eor.b	d1,(q)+
-		subq.l	#1,d0
-		bne.s	@3
 	}
 }
 
@@ -79,10 +61,7 @@ size_t i, j;
 
 
 void
-_qsort(n, compare, swap)
-size_t n;
-int (*compare)();
-void (*swap)();
+_qsort(size_t n, __cmp1_func compare, __swap1_func swap)
 {
 	q1Compare = compare;
 	q1Swap = swap;
@@ -96,8 +75,7 @@ void (*swap)();
  */
 
 static void
-qsort1(first, last)
-size_t first, last;
+qsort1(size_t first, size_t last)
 {
 	static size_t i;		/*  "static" to save stack space  */
 	size_t j;

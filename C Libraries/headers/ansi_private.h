@@ -2,11 +2,11 @@
 /*
  *  ansi_private.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-FILE *__open(char *, int, int, FILE *);
+FILE *__open(const char *, int, int, FILE *);
 
 #define F_CREAT		0x0001
 #define F_TRUNC		0x0002
@@ -18,8 +18,8 @@ void __open_std(void);
 
 FILE *__getfile(void);
 FILE *__checkfile(FILE *);
-unsigned char *__c2p(char *, char *);
-FILE *__strin(FILE *, char *);
+unsigned char *__c2p(const char *, char *);
+FILE *__strin(FILE *, const char *);
 FILE *__strout(FILE *, char *);
 
 void __atexit_console(void (*)());

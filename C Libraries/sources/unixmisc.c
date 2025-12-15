@@ -2,17 +2,17 @@
 /*
  *  unixmisc.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
+
+#include <MacHeaders>
 
 #include "unix.h"
 #include "errno.h"
 #include "signal.h"
 #include "stdlib.h"
 #include "ansi_private.h"
-
-#include <MacTypes.h>
 
 int __pid = 57, __ppid = 5, __uid = 24, __gid = 31;
 
@@ -23,15 +23,11 @@ int __pid = 57, __ppid = 5, __uid = 24, __gid = 31;
  */
 
 unsigned
-sleep(n)
-unsigned n;
+sleep(unsigned n)
 {
-	long m = 60L * n;
+	long m;
 	
-	asm {
-		movea.l	m,a0
-		_Delay
-	}
+	Delay(60L * n, &m);
 	return(0);
 }
 
@@ -44,8 +40,7 @@ unsigned n;
  */
 
 int
-kill(pid, sig)
-int pid, sig;
+kill(int pid, int sig)
 {
 	if (pid == getpid() || pid == 0 || pid == -1 || pid == -getpgrp())
 		return(sig ? raise(sig) : 0);
@@ -62,7 +57,7 @@ int pid, sig;
  */
 
 char *
-getlogin()
+getlogin(void)
 {
 	static char got_it, buf[33];
 	short refnum;
@@ -74,15 +69,9 @@ getlogin()
 		h = GetResource('STR ', -16096);
 		UseResFile(refnum);
 		if (h) {
-			asm {
-				movea.l	h,a0
-				_HLock
-			}
+			HLock(h);
 			sprintf(buf, "%#.*s", (int) sizeof buf - 1, *h);
-			asm {
-				movea.l	h,a0
-				_HUnlock
-			}
+			HUnlock(h);
 		}
 		got_it = 1;
 	}
@@ -99,8 +88,7 @@ getlogin()
  */
 
 int
-exec(filename)
-char *filename;
+exec(char *filename, ...)
 {
 	char pname[FILENAME_MAX];
 	static struct { unsigned char *name; long flag; } buf;

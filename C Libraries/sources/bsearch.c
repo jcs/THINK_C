@@ -2,7 +2,7 @@
 /*
  *  bsearch.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -10,10 +10,7 @@
 
 
 void *
-bsearch(key, base, n, size, compare)
-void *key, *base;
-size_t n, size;
-int (*compare)();
+bsearch(const void *key, const void *base, size_t n, size_t size, __cmp_func compare)
 {
 	register size_t i = 0, j;
 	int k;

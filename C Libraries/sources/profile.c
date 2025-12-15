@@ -2,18 +2,20 @@
 /*
  *  profile.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
+
+#pragma options(!profile)
+
+#include <MacHeaders>
 
 #include "stdio.h"
 #include "limits.h"
 #include "stdlib.h"
 #include "string.h"
 #include "profile.h"
-#include <EventMgr.h>
 
-#define _VIATIMER_
 /*
  *  #define _VIATIMER_ to use VIA ticks rather than clock ticks.
  *
@@ -53,7 +55,7 @@ void _profile_(unsigned char *);
 static struct sym *lookup(unsigned char *);
 static void *profile_exit(void);
 static void done(void);
-static int compare(struct sym *, struct sym *);
+static int compare(const void *, const void *);
 
 
 /*
@@ -66,8 +68,7 @@ static int compare(struct sym *, struct sym *);
  */
 
 void
-InitProfile(nsyms, depth)
-unsigned nsyms, depth;
+InitProfile(unsigned nsyms, unsigned depth)
 {
 	if (syms = malloc(nsyms * (long) sizeof(struct sym)))
 		max_nsyms = nsyms;
@@ -86,8 +87,7 @@ unsigned nsyms, depth;
  */
 
 void
-_profile_(fname)
-unsigned char *fname;
+_profile_(unsigned char *fname)
 {
 	register struct sym *p;
 	register struct stack *q;
@@ -140,7 +140,7 @@ exit:
  */
 
 static void *
-profile_exit()
+profile_exit(void)
 {
 	register struct stack *q = &stack[--depth];
 	register struct sym *p = q->sym;
@@ -166,8 +166,7 @@ profile_exit()
  */
 
 static struct sym *
-lookup(fname)
-unsigned char *fname;
+lookup(unsigned char *fname)
 {
 	register unsigned i = 0, j, n = nsyms;
 	register struct sym *p;
@@ -219,7 +218,7 @@ unsigned char *fname;
  */
 
 void
-DumpProfile()
+DumpProfile(void)
 {
 	int profiling = _profile, tracing = _trace;
 	register unsigned n;
@@ -250,7 +249,7 @@ DumpProfile()
  */
 
 static void
-done()
+done(void)
 {
 	_profile = _trace = false;
 	qsort(syms, nsyms, sizeof(struct sym), compare);
@@ -264,9 +263,10 @@ done()
  */
 
 static int
-compare(p, q)
-struct sym *p, *q;
+compare(const void *P, const void *Q)
 {
+	register const struct sym *p = P;
+	register const struct sym *q = Q;
 	int np = p->fname[0], nq = q->fname[0], result;
 	
 	result = strncmp((char *) &p->fname[1], (char *) &q->fname[1], np < nq ? np : nq);

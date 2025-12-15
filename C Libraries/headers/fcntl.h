@@ -2,11 +2,11 @@
 /*
  *  fcntl.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_fcntl
+#pragma once
 
 #define O_WRONLY		0x0001
 #define O_RDWR			0x0002

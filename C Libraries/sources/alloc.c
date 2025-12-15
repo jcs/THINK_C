@@ -2,29 +2,29 @@
 /*
  *  alloc.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
+#include <MacHeaders>
+
 #include "stdlib.h"
 #include "string.h"
-#include <MemoryMgr.h>
-#include <asm.h>
 
-static void *alloc(int);
+static void *alloc(short);
 static void *zoneList, *lastZone, *curZone, *startPtr;
 
-#define MAXSIZ		15000
+/*  requests above this size just use _NewPtr  */
+#define CROSSOVER		15000
 
 
 /* ---------- ANSI routines ---------- */
 
 
 void *
-malloc(size)
-size_t size;
+malloc(size_t size)
 {
-	if (size < MAXSIZ)
+	if (size < CROSSOVER)
 		return(alloc(size));
 	if (size > maxSize)
 		return(NULL);
@@ -40,8 +40,7 @@ size_t size;
 
 
 void *
-calloc(count, size)
-size_t count, size;
+calloc(size_t count, size_t size)
 {
 	void *p;
 	
@@ -52,7 +51,7 @@ size_t count, size;
 	size *= count;
 	if (size > maxSize)
 		return(NULL);
-	if (size < MAXSIZ) {
+	if (size < CROSSOVER) {
 		if (p = alloc(size))
 			memset(p, 0, size);
 		return(p);
@@ -69,9 +68,7 @@ size_t count, size;
 
 
 void *
-realloc(oldptr, newsize)
-register void *oldptr;
-register size_t newsize;
+realloc(register void *oldptr, register size_t newsize)
 {
 	register size_t oldsize, min;
 	register void *newptr;
@@ -106,17 +103,17 @@ register size_t newsize;
 		
 	if (newsize < oldsize) {
 		min = newsize;
-		if (oldsize < MAXSIZ)
+		if (oldsize < CROSSOVER)
 			goto shrink;
-		if (newsize < MAXSIZ)
+		if (newsize < CROSSOVER)
 			goto reallocate;
 		goto resize;
 	}
 	else if (newsize > oldsize) {
 		min = oldsize;
-		if (oldsize >= MAXSIZ)
+		if (oldsize >= CROSSOVER)
 			goto resize;
-		if (newsize >= MAXSIZ)
+		if (newsize >= CROSSOVER)
 			goto reallocate;
 		goto grow;
 	}
@@ -183,12 +180,7 @@ resize:
 		
 reallocate:
 	if (newptr = malloc(newsize)) {
-		asm {
-			movea.l	oldptr,a0
-			movea.l	newptr,a1
-			move.l	min,d0
-			_BlockMove
-		}
+		BlockMove(oldptr, newptr, min);
 		free(oldptr);
 	}
 	return(newptr);
@@ -214,8 +206,7 @@ void *p;
 
 
 static void *
-alloc(size)
-register int size;
+alloc(register short size)
 {
 	void *startZone, *nextZone;
 	
@@ -231,11 +222,11 @@ register int size;
 
 add_zone:
 	asm {
-		move.l	#MAXSIZ+8,d0
+		move.l	#CROSSOVER+8,d0
 		_NewPtr
 		bmi		@99				;  allocation failed
-		move.w	#-1,MAXSIZ+2(a0)
-		move.l	zoneList,MAXSIZ+4(a0)
+		move.w	#-1,CROSSOVER+2(a0)
+		move.l	zoneList,CROSSOVER+4(a0)
 		move.l	a0,zoneList
 		move.l	a0,curZone
 	}
@@ -248,8 +239,8 @@ add_zone:
 		move.l	a0,d0
 		move.l	d0,lastZone
 @11		movea.l	d0,a1
-		move.l	a0,MAXSIZ+4(a1)
-		move.w	#MAXSIZ+2,d0
+		move.l	a0,CROSSOVER+4(a1)
+		move.w	#CROSSOVER+2,d0
 		move.w	d0,(a0)
 		bra.s	@90
 	}

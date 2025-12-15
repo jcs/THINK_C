@@ -2,7 +2,7 @@
 /*
  *  fread.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -14,10 +14,7 @@
 
 
 size_t
-fread(ptr, size, count, fp)
-void *ptr;
-size_t size, count;
-register FILE *fp;
+fread(void *ptr, size_t size, size_t count, FILE *fp)
 {
 	register size_t nbytes = size * count, n;
 	int err, c;

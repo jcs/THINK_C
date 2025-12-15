@@ -2,19 +2,15 @@
 /*
  *  printf.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
 #include "stdio.h"
 #include "stdarg.h"
 #include "string.h"
-#include "math.h"
 #include "ansi_private.h"
-#include "ansi_config.h"
 #include <SANE.h>
-
-static void ftod(int, int, struct decrec *, double *);
 
 #define BUFLEN			512
 #define TRUE			1
@@ -47,15 +43,15 @@ struct decrec {
 	short			max;
 };
 
+static void ftod(int, int, struct decrec *, long double);
+
 
 int
-vfprintf(fp, fmt, arg)
-FILE *fp;
-char *fmt;
-va_list arg;
+vfprintf(FILE *fp, const char *fmt, va_list arg)
 {
 	register int c, i, j, nwritten = 0;
 	register unsigned long n;
+	long double x;
 	register char *s;
 	char buf[BUFLEN], *digits, *t;
 	struct format F;
@@ -261,23 +257,33 @@ conv:	switch (c) {
 				/*  fixed-point  */
 
 			case 'f':
+				if (F.LSize)
+					x = va_arg(arg, long double);
+				else
+					x = va_arg(arg, double);
 				if (!F.havePrecision)
 					F.precision = 6;
-				ftod(1, F.precision, &D, arg);
+				ftod(1, F.precision, &D, x);
 				D.dot = D.exp + D.sig[0];
 				if ((D.min = D.dot) > 1)
 					D.min = 1;
 				D.max = D.dot + F.precision;
+				if (D.max - D.min > 508)
+					memcpy(D.sig, "\6>>>>>>", 7);
 				goto floating;
 
 				/*  floating-point  */
 				
 			case 'e':
 			case 'E':
+				if (F.LSize)
+					x = va_arg(arg, long double);
+				else
+					x = va_arg(arg, double);
 				if (!F.havePrecision)
 					F.precision = 6;
 				F.exponent = c;
-				ftod(0, D.max = F.precision + 1, &D, arg);
+				ftod(0, D.max = F.precision + 1, &D, x);
 				D.min = D.dot = 1;
 				D.exp += D.sig[0] - 1;
 				goto floating;
@@ -286,12 +292,16 @@ conv:	switch (c) {
 				
 			case 'g':
 			case 'G':
+				if (F.LSize)
+					x = va_arg(arg, long double);
+				else
+					x = va_arg(arg, double);
 				if (!F.havePrecision)
 					F.precision = 6;
 				else if (F.precision == 0)
 					F.precision = 1;
 				F.exponent = c - 2;
-				ftod(0, D.max = F.precision, &D, arg);
+				ftod(0, D.max = F.precision, &D, x);
 				D.min = D.dot = 1;
 				D.exp += D.sig[0] - 1;
 				if (D.exp >= -4 && D.exp < F.precision) {
@@ -351,7 +361,6 @@ conv:	switch (c) {
 					*--s = F.sign;
 					i++;
 				}
-				va_arg(arg, double);
 				break;
 #endif _NOFLOATING_
 
@@ -395,9 +404,6 @@ conv:	switch (c) {
 			
 				/*  oops - unknown conversion, abort  */
 				
-			case 'M': case 'N': case 'O': case 'P': case 'Q':
-			case 'R': case 'S': case 'T': case 'U': case 'V':
-			/* (extra cases force this to be an indexed switch) */
 			default:
 				if (c != '%')
 					goto done;
@@ -445,19 +451,19 @@ done:
 
 #ifndef _NOFLOATING_
 static void
-ftod(fixed, precision, d, p)
-int fixed, precision;
-register struct decrec *d;
-double *p;
+ftod(int fixed, int precision, struct decrec *d, long double x)
 {
 	struct { char style; short digits; } form;
 	int i;
-#ifdef _MC68881_
-	union { double f; short i[6]; } x;
+	register short *p = (short *) &x;
 	
-	x.f = *p;
-	x.i[1] = x.i[0];
-	p = (double *) &x.i[1];
+		/*  point to SANE extended  */
+
+#if __option(mc68881) && __option(native_fp)
+	p[1] = p[0];
+#endif
+#if __option(mc68881) || !__option(native_fp)
+	p++;
 #endif
 	
 		/*  convert to decimal record  */

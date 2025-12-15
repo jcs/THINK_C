@@ -2,11 +2,11 @@
 /*
  *  console.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_console
+#pragma once
 
 #include "stdio.h"
 
@@ -29,7 +29,7 @@
 extern struct __copt {
 	short				top;
 	short				left;
-	char				*title;
+	unsigned char		*title;
 	short				procID;
 	short				txFont;
 	short				txSize;

@@ -2,16 +2,16 @@
 /*
  *  unixio.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
+
+#include <MacHeaders>
 
 #include "unix.h"
 #include "fcntl.h"
 #include "errno.h"
 #include "ansi_private.h"
-
-#include <FileMgr.h>
 
 int _fmode = O_BINARY;
 
@@ -19,9 +19,7 @@ static FILE *file(int);
 
 
 int
-open(filename, mode)
-char *filename;
-int mode;
+open(char *filename, int mode)
 {
 	int omode = fsRdPerm, oflag = 0;
 	
@@ -57,17 +55,14 @@ int mode;
 
 
 int
-creat(filename, mode)
-char *filename;
-int mode;
+creat(char *filename, int mode)
 {
 	return(open(filename, O_WRONLY|O_CREAT|O_TRUNC));
 }
 
 
 int
-fileno(fp)
-FILE *fp;
+fileno(FILE *fp)
 {
 	if (fp)
 		return(fp - __file);
@@ -76,25 +71,22 @@ FILE *fp;
 
 
 FILE *
-fdopen(fd, mode)
-int fd;
-char *mode;
+fdopen(int fd, char *mode)
 {
 	return(file(fd));
 }
 
 
 int
-read(fd, buf, n)
-int fd;
-char *buf;
-unsigned n;
+read(int fd, char *buf, unsigned n)
 {
 	FILE *fp;
 
 	if (fp = file(fd)) {
 		if (n == 0)
 			return(0);
+		if (fp->dirty)
+			fflush(fp);
 		n = fread(buf, 1, n, fp);
 		if (n || feof(fp))
 			return(n);
@@ -104,16 +96,15 @@ unsigned n;
 
 
 int
-write(fd, buf, n)
-int fd;
-char *buf;
-unsigned n;
+write(int fd, char *buf, unsigned n)
 {
 	FILE *fp;
 
 	if (fp = file(fd)) {
 		if (n == 0)
 			return(0);
+		if (!fp->dirty)
+			fflush(fp);
 		n = fwrite(buf, 1, n, fp);
 		if (n)
 			return(n);
@@ -123,8 +114,7 @@ unsigned n;
 
 
 int
-close(fd)
-int fd;
+close(int fd)
 {
 	FILE *fp;
 	
@@ -135,9 +125,7 @@ int fd;
 
 
 long
-lseek(fd, ofs, whence)
-int fd, whence;
-long ofs;
+lseek(int fd, long ofs, int whence)
 {
 	FILE *fp;
 	
@@ -150,8 +138,7 @@ long ofs;
 
 
 long
-tell(fd)
-int fd;
+tell(int fd)
 {
 	FILE *fp;
 	
@@ -162,8 +149,7 @@ int fd;
 
 
 int
-getw(fp)
-FILE *fp;
+getw(FILE *fp)
 {
 	int x;
 	
@@ -174,9 +160,7 @@ FILE *fp;
 
 
 int
-putw(x, fp)
-int x;
-FILE *fp;
+putw(int x, FILE *fp)
 {
 	if (fwrite(&x, sizeof(int), 1, fp))
 		return(x);
@@ -185,16 +169,14 @@ FILE *fp;
 
 
 int
-unlink(filename)
-char *filename;
+unlink(char *filename)
 {
 	return(remove(filename));
 }
 
 
 int
-isatty(fd)
-int fd;
+isatty(int fd)
 {
 	register FILE *fp;
 	
@@ -213,8 +195,7 @@ int fd;
  */
 
 static FILE *
-file(fd)
-int fd;
+file(int fd)
 {
 	register FILE *fp;
 	

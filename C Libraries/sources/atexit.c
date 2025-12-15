@@ -2,15 +2,15 @@
 /*
  *  atexit.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
+
+#include <MacHeaders>
 
 #include "stdlib.h"
 #include "stdio.h"
 #include "ansi_private.h"
-#include <asm.h>
-#include <OSUtil.h>
 
 
 #define MAXEXIT			32
@@ -40,20 +40,24 @@
 
 int _abnormal_exit;
 
-typedef void (*Proc)();
-
 static struct proc {
-	Proc			proc;		/*  non-zero -> shutdown routine  */
+	__exit_func		proc;		/*  non-zero -> shutdown routine  */
 	short			always;		/*  false -> call only on normal exit  */
 } exitproc[MAXEXIT + 2];
 
 static int next = 2;
-static Proc oldexit, oldES;
-static char *ptrES;
+static __exit_func oldexit, oldES;
+static void *ptrES;
 
 static void normal_exit(void);
 static void newES(void);
 static void nop(void);
+
+#pragma parameter A0 get_vector
+static __exit_func get_vector(void) = { 0x206D, 0x006C };	/*  "MOVEA.L 0x6C(A5),A0"  */
+
+#pragma parameter set_vector(A0)
+static void set_vector(__exit_func) = { 0x2B48, 0x006C };	/*  "MOVE.L  A0,0x6C(A5)"  */
 
 
 /*
@@ -62,28 +66,24 @@ static void nop(void);
  */
 
 int
-atexit(proc)
-Proc proc;
+atexit(__exit_func proc)
 {
 	register struct proc *p;
 
 	if (next > MAXEXIT + 1)
 		return(-1);
 		
-			/*  install proc in table  */
+		/*  install proc in table  */
 			
 	p = &exitproc[next++];
 	p->proc = proc;
 /*	p->always = 0;	*/
+
+		/*  install exit vector  */
+
 	if (!oldexit) {
-		proc = normal_exit;
-		
-			/*  install atexit vector  */
-			
-		asm {
-			move.l	0x6C(a5),oldexit
-			move.l	proc,0x6C(a5)
-		}
+		oldexit = get_vector();
+		set_vector(normal_exit);
 	}
 	return(0);
 }
@@ -98,48 +98,31 @@ Proc proc;
  */
 
 int
-_atexit(proc)
-Proc proc;
+_atexit(__exit_func proc)
 {
 	register struct proc *p;
+	register struct { short jmp; __exit_func proc; } *q;
 	
 	if (next > MAXEXIT + 1)
 		return(-1);
 		
-			/*  install proc in table  */
+		/*  install proc in table  */
 			
 	p = &exitproc[next++];
 	p->proc = proc;
 	p->always = 1;
-	if (!oldES) {
-		proc = newES;
-		
-			/*  save original ExitToShell  */
-			
-		asm {
-			move.w	#0xA9F4,d0		;  _ExitToShell
-			_GetTrapAddress
-			move.l	a0,oldES
-		}
-		
-			/*  (64K ROM only) allocate intercept in sysheap  */
-		
-		asm {
-			movea.l	proc,a0
-			tst.w	ROM85
-			bpl.s	@1
-			moveq	#6,d0
-			_NewPtr  SYS
-			move.l	a0,ptrES
-			move.w	#0x4EF9,(a0)	;  JMP abs.L
-			move.l	proc,2(a0)
-@1		}
+	
+		/*  install ExitToShell hook  */
 
-			/*  install ExitToShell intercept  */
-		
-		asm {
-			move.w	#0xA9F4,d0		;  _ExitToShell
-			_SetTrapAddress
+	if (!oldES) {
+		oldES = (__exit_func) GetTrapAddress(0xA9F4);
+		if (ROM85 >= 0)
+			SetTrapAddress((long) newES, 0xA9F4);
+		else {
+			q = (void *) NewPtrSys(sizeof *q);
+			q->jmp = 0x4EF9;
+			q->proc = newES;
+			SetTrapAddress((long) (ptrES = q), 0xA9F4);
 		}
 	}
 	return(0);
@@ -154,8 +137,7 @@ Proc proc;
  */
 
 void
-__atexit_console(proc)
-Proc proc;
+__atexit_console(__exit_func proc)
 {
 	int save = next;
 	
@@ -173,8 +155,7 @@ Proc proc;
  */
 
 void
-__atexit_stdio(proc)
-Proc proc;
+__atexit_stdio(__exit_func proc)
 {
 	int save = next;
 	
@@ -192,14 +173,10 @@ Proc proc;
  */
 
 void
-exit(i)
-int i;
+exit(int i)
 {
-	asm {
-		movea.l	0x6C(a5),a0
-		jsr		(a0)			;  call atexit vector
-		_ExitToShell
-	}
+	(*get_vector())();
+	ExitToShell();
 }
 
 
@@ -211,8 +188,7 @@ int i;
  */
 
 void
-_exit(i)
-int i;
+_exit(int i)
 {
 	ExitToShell();
 }
@@ -224,7 +200,7 @@ int i;
  */
 
 static void
-normal_exit()
+normal_exit(void)
 {
 	_exiting(1);
 }
@@ -236,7 +212,7 @@ normal_exit()
  */
 
 static void
-newES()
+newES(void)
 {
 	_exiting(0);
 	ExitToShell();
@@ -254,16 +230,15 @@ newES()
  */
 
 void
-_exiting(normally)
-int normally;
+_exiting(int normally)
 {
 	register struct proc *p = &exitproc[MAXEXIT + 2];
-	Proc proc;
+	__exit_func proc;
 	int i;
+	long oldA5 = SetCurrentA5();
 	
 		/*  call installed routines  */
 	
-	SetUpA5();
 	if (!normally)
 		_abnormal_exit = 1;
 	p = &exitproc[MAXEXIT + 2];
@@ -276,37 +251,27 @@ int normally;
 	}
 	
 		/*  deallocate ExitToShell intercept  */
-		
-	asm {
-		move.l	ptrES,d0
-		beq.s	@1
-		movea.l	d0,a0
-		_DisposPtr
-		clr.l	ptrES
-@1	}
+	
+	if (ptrES) {
+		DisposePtr(ptrES);
+		ptrES = 0;
+	}
 
 		/*  remove ExitToShell intercept  */
-		
-	asm {
-		move.l	oldES,d0
-		beq.s	@2
-		movea.l	d0,a0
-		move.w	#0xA9F4,d0
-		_SetTrapAddress
-		clr.l	oldES
-@2	}
+	
+	if (oldES) {
+		SetTrapAddress((long) oldES, 0xA9F4);
+		oldES = 0;
+	}
 
 		/*  call original exit proc  */
 
-	asm {
-		movea.l	0x6C(a5),a0
-		move.l	oldexit,d0
-		beq.s	@3
-		movea.l	d0,a0
-@3		jsr		(a0)
-	}
+	if (oldexit)
+		(*oldexit)();
+	else
+		(*get_vector())();
 	oldexit = nop;
-	RestoreA5();
+	SetA5(oldA5);
 }
 
 
@@ -316,6 +281,6 @@ int normally;
  */
 
 static void
-nop()
+nop(void)
 {
 }

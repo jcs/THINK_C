@@ -2,44 +2,39 @@
 /*
  *  string.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_string
+#pragma once
 
-#ifndef NULL
 #define NULL		((void *) 0)
-#endif
 
-#ifndef __size_t
-#define __size_t
-typedef unsigned long size_t;
-#endif
+#include "size_t.h"
 
-void *memcpy(void *, void *, size_t);
-void *memmove(void *, void *, size_t);
-char *strcpy(char *, char *);
-char *strncpy(char *, char *, size_t);
+void *memcpy(void *, const void *, size_t);
+void *memmove(void *, const void *, size_t);
+char *strcpy(char *, const char *);
+char *strncpy(char *, const char *, size_t);
 
-char *strcat(char *, char *);
-char *strncat(char *, char *, size_t);
+char *strcat(char *, const char *);
+char *strncat(char *, const char *, size_t);
 
-int memcmp(void *, void *, size_t);
-int strcmp(char *, char *);
-int strcoll(char *, char *);
-int strncmp(char *, char *, size_t);
-size_t strxfrm(char *, char *, size_t);
+int memcmp(const void *, const void *, size_t);
+int strcmp(const char *, const char *);
+int strcoll(const char *, const char *);
+int strncmp(const char *, const char *, size_t);
+size_t strxfrm(char *, const char *, size_t);
 
-void *memchr(void *, int, size_t);
-char *strchr(char *, int);
-size_t strcspn(char *, char *);
-char *strpbrk(char *, char *);
-char *strrchr(char *, int);
-size_t strspn(char *, char *);
-char *strstr(char *, char *);
-char *strtok(char *, char *);
+void *memchr(const void *, int, size_t);
+char *strchr(const char *, int);
+size_t strcspn(const char *, const char *);
+char *strpbrk(const char *, const char *);
+char *strrchr(const char *, int);
+size_t strspn(const char *, const char *);
+char *strstr(const char *, const char *);
+char *strtok(char *, const char *);
 
 void *memset(void *, int, size_t);
 char *strerror(int);
-size_t strlen(char *);
+size_t strlen(const char *);

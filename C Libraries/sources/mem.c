@@ -2,19 +2,15 @@
 /*
  *  mem.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-void *memcpy(void);
-void *memmove(void);
-int memcmp(void);
-void *memchr(void);
-void *memset(void);
+#pragma options(!require_protos)
 
 
 void *
-memcpy(/* void *s1, void *s2, size_t n */)
+memcpy(/* void *s1, const void *s2, size_t n */)
 {
 	asm {
 		move.l	4(sp),d0		;  D0.L = result
@@ -30,7 +26,7 @@ memcpy(/* void *s1, void *s2, size_t n */)
 
 
 void *
-memmove(/* void *s1, void *s2, size_t n */)
+memmove(/* void *s1, const void *s2, size_t n */)
 {
 	asm {
 		move.l	4(sp),d0		;  D0.L = result
@@ -54,7 +50,7 @@ memmove(/* void *s1, void *s2, size_t n */)
 
 
 int
-memcmp(/* void *s1, void *s2, size_t n */)
+memcmp(/* const void *s1, const void *s2, size_t n */)
 {
 	asm {
 		moveq	#0,d0			;  D0.L = result
@@ -74,13 +70,18 @@ memcmp(/* void *s1, void *s2, size_t n */)
 
 
 void *
-memchr(/* void *s, int c, size_t n */)
+memchr(/* const void *s, int c, size_t n */)
 {
 	asm {
 		moveq	#1,d0			;  D0.L = result
 		movea.l	4(sp),a0		;  A0 = s
-		move.w	8(sp),d1		;  D1.B = (unsigned char) c
+#if __option(int_4)
+		move.b	11(sp),d1		;  D1.B = (unsigned char) c
+		move.l	12(sp),d2		;  D2.L = n
+#else
+		move.b	9(sp),d1		;  D1.B = (unsigned char) c
 		move.l	10(sp),d2		;  D2.L = n
+#endif
 		bra.s	@2
 @1		subq.l	#1,d2
 @2		beq.s	@3
@@ -98,8 +99,13 @@ memset(/* void *s, int c, size_t n */)
 	asm {
 		move.l	4(sp),d0		;  D0.L = result
 		movea.l	d0,a0			;  A0 = s
-		move.w	8(sp),d1		;  D1.B = (unsigned char) c
+#if __option(int_4)
+		move.b	11(sp),d1		;  D1.B = (unsigned char) c
+		move.l	12(sp),d2		;  D2.L = n
+#else
+		move.b	9(sp),d1		;  D1.B = (unsigned char) c
 		move.l	10(sp),d2		;  D2.L = n
+#endif
 		bra.s	@2
 @1		move.b	d1,(a0)+
 		subq.l	#1,d2

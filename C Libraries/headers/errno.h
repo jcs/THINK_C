@@ -2,11 +2,11 @@
 /*
  *  errno.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_errno
+#pragma once
 
 #define ENOTDIR		(-120)
 #define EACCES		(-54)

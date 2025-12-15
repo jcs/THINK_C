@@ -2,7 +2,7 @@
 /*
  *  ungetc.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -12,9 +12,7 @@
 
 
 int
-ungetc(c, fp)
-int c;
-register FILE *fp;
+ungetc(int c, FILE *fp)
 {
 	size_t n;
 	

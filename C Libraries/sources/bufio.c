@@ -2,7 +2,7 @@
 /*
  *  bufio.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -16,8 +16,7 @@
  */
 
 int
-__getc(fp)
-register FILE *fp;
+__getc(FILE *fp)
 {
 	fp->cnt = 0;
 	__checkfile(fp);
@@ -42,9 +41,7 @@ register FILE *fp;
  */
 
 int
-__putc(c, fp)
-int c;
-register FILE *fp;
+__putc(int c, FILE *fp)
 {
 	if (!fp->dirty) {
 		__checkfile(fp);
@@ -80,8 +77,7 @@ register FILE *fp;
  */
 
 void
-__buffer(fp)
-register FILE *fp;
+__buffer(FILE *fp)
 {
 	fp->ptr = (unsigned char *) fp->buf;
 	fp->cnt = fp->size;
@@ -99,8 +95,7 @@ register FILE *fp;
  */
 
 int
-__flush(fp)
-register FILE *fp;
+__flush(FILE *fp)
 {
 	int result = 0;
 	
@@ -122,8 +117,7 @@ register FILE *fp;
  */
 
 void
-__reset(fp)
-register FILE *fp;
+__reset(FILE *fp)
 {
 	fp->ptr = (unsigned char *) fp->buf + fp->size;
 	fp->cnt = 0;

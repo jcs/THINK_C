@@ -2,7 +2,7 @@
 /*
  *  stdio.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -11,12 +11,11 @@
 #include "string.h"
 #include "limits.h"
 #include "ansi_private.h"
-#include "ansi_config.h"
 
 static void initfp(FILE *, char *, size_t);
 static int nullio(FILE *, int);
 
-char __copyright[] = "THINK C Libraries © 1989 Symantec Corp.";
+char __copyright[] = "THINK C Libraries © 1991 Symantec Corp.";
 
 
 /*
@@ -33,8 +32,7 @@ char __copyright[] = "THINK C Libraries © 1989 Symantec Corp.";
  */
 
 FILE *
-__checkfile(fp)
-FILE *fp;
+__checkfile(FILE *fp)
 {
 #ifndef _NOCONSOLE_
 	if (fp->std)
@@ -55,8 +53,7 @@ FILE *fp;
  */
 
 unsigned char *
-__c2p(s, t)
-register char *s, *t;
+__c2p(register const char *s, register char *t)
 {
 	asm {
 		movea.l	t,a0			;  A0 ==> start of p-string
@@ -77,11 +74,9 @@ register char *s, *t;
  */
 
 FILE *
-__strin(fp, s)
-FILE *fp;
-char *s;
+__strin(FILE *fp, const char *s)
 {
-	initfp(fp, s, strlen(s));
+	initfp(fp, (char *) s, strlen(s));
 	return(fp);
 }
 
@@ -92,9 +87,7 @@ char *s;
  */
 
 FILE *
-__strout(fp, s)
-register FILE *fp;
-char *s;
+__strout(FILE *fp, char *s)
 {
 	initfp(fp, s, ULONG_MAX);
 	fp->dirty = 1;
@@ -108,10 +101,7 @@ char *s;
  */
 
 static void
-initfp(fp, s, cnt)
-register FILE *fp;
-char *s;
-size_t cnt;
+initfp(FILE *fp, char *s, size_t cnt)
 {
 	memset(fp, 0, sizeof(FILE));
 	fp->refnum = -1;
@@ -127,9 +117,7 @@ size_t cnt;
  */
 
 static int
-nullio(fp, i)
-FILE *fp;
-int i;
+nullio(FILE *fp, int i)
 {
 	return(EOF);
 }
@@ -139,17 +127,14 @@ int i;
 
 
 int
-sprintf(s, fmt)
-char *s, *fmt;
+sprintf(char *s, const char *fmt, ...)
 {
 	return(vsprintf(s, fmt, __va(fmt)));
 }
 
 
 int
-vsprintf(s, fmt, p)
-char *s, *fmt;
-void *p;
+vsprintf(char *s, const char *fmt, void *p)
 {
 	FILE f;
 	int n;
@@ -161,17 +146,14 @@ void *p;
 
 
 int
-sscanf(s, fmt)
-char *s, *fmt;
+sscanf(const char *s, const char *fmt, ...)
 {
 	return(_vsscanf(s, fmt, __va(fmt)));
 }
 
 
 int
-_vsscanf(s, fmt, p)
-char *s, *fmt;
-void *p;
+_vsscanf(const char *s, const char *fmt, void *p)
 {
 	FILE f;
 	
@@ -183,24 +165,21 @@ void *p;
 
 
 int
-__read(fp)
-FILE *fp;
+__read(FILE *fp)
 {
 	return((*fp->proc)(fp, 0));
 }
 
 
 int
-__write(fp)
-FILE *fp;
+__write(FILE *fp)
 {
 	return((*fp->proc)(fp, 1));
 }
 
 
 int
-__close(fp)
-FILE *fp;
+__close(FILE *fp)
 {
 	return((*fp->proc)(fp, 2));
 }

@@ -2,7 +2,7 @@
 /*
  *  arith.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -10,8 +10,7 @@
 
 
 int
-abs(i)
-int i;
+abs(int i)
 {
 	if (i < 0)
 		return(-i);
@@ -20,8 +19,7 @@ int i;
 
 
 long
-labs(i)
-long i;
+labs(long i)
 {
 	if (i < 0)
 		return(-i);
@@ -30,8 +28,7 @@ long i;
 
 
 div_t
-div(numer, denom)
-int numer, denom;
+div(int numer, int denom)
 {
 	div_t result;
 	
@@ -42,8 +39,7 @@ int numer, denom;
 
 
 ldiv_t
-ldiv(numer, denom)
-long numer, denom;
+ldiv(long numer, long denom)
 {
 	ldiv_t result;
 	

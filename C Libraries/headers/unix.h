@@ -2,11 +2,11 @@
 /*
  *  unix.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_unix
+#pragma once
 
 #include "stdio.h"
 

@@ -2,7 +2,7 @@
 /*
  *  getc.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -10,10 +10,7 @@
 
 
 char *
-fgets(s, n, fp)
-char *s;
-int n;
-register FILE *fp;
+fgets(char *s, int n, FILE *fp)
 {
 	register char *t = s;
 	register int c;
@@ -36,8 +33,7 @@ register FILE *fp;
 
 
 char *
-gets(s)
-char *s;
+gets(char *s)
 {
 	register FILE *fp = stdin;
 	register char *t = s;
@@ -59,25 +55,21 @@ char *s;
 
 
 int
-fgetc(fp)
-register FILE *fp;
+fgetc(FILE *fp)
 {
 	return(getc(fp));
 }
 
 
-#undef getc
 int
-getc(fp)
-FILE *fp;
+(getc)(FILE *fp)
 {
-	return(fgetc(fp));
+	return(getc(fp));
 }
 
 
-#undef getchar
 int
-getchar()
+(getchar)(void)
 {
-	return(fgetc(stdin));
+	return(getchar());
 }

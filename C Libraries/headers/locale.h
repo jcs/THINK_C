@@ -2,11 +2,11 @@
 /*
  *  locale.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_locale
+#pragma once
 
 #define LC_ALL			(-1)
 #define LC_COLLATE		0
@@ -15,9 +15,7 @@
 #define LC_NUMERIC		3
 #define LC_TIME			4
 
-#ifndef NULL
 #define NULL		((void *) 0)
-#endif
 
 struct lconv {
 	char			*decimal_point;
@@ -40,5 +38,5 @@ struct lconv {
 	char			n_sign_posn;
 };
 
-char *setlocale(int, char *);
+char *setlocale(int, const char *);
 struct lconv *localeconv(void);

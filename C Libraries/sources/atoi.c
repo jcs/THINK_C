@@ -2,7 +2,7 @@
 /*
  *  atoi.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -11,8 +11,7 @@
 
 
 int
-atoi(nptr)
-char *nptr;
+atoi(const char *nptr)
 {
 	int result;
 	
@@ -23,17 +22,14 @@ char *nptr;
 
 
 long
-atol(nptr)
-char *nptr;
+atol(const char *nptr)
 {
 	return(strtol(nptr, NULL, 10));
 }
 
 
 long
-strtol(nptr, endptr, base)
-char *nptr, **endptr;
-int base;
+strtol(const char *nptr, char **endptr, int base)
 {
 	long result;
 	int count;
@@ -41,15 +37,13 @@ int base;
 	if (sscanf(nptr, "%?ld%n", base, &result, &count) <= 0)
 		result = count = 0;
 	if (endptr)
-		*endptr = nptr + count;
+		*endptr = (char *) nptr + count;
 	return(result);
 }
 
 
 unsigned long
-strtoul(nptr, endptr, base)
-char *nptr, **endptr;
-int base;
+strtoul(const char *nptr, char **endptr, int base)
 {
 	unsigned long result;
 	int count;
@@ -57,6 +51,6 @@ int base;
 	if (sscanf(nptr, "%?lu%n", base, &result, &count) <= 0)
 		result = count = 0;
 	if (endptr)
-		*endptr = nptr + count;
+		*endptr = (char *) nptr + count;
 	return(result);
 }

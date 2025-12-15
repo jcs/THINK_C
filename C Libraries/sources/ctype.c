@@ -2,7 +2,7 @@
 /*
  *  ctype.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -10,110 +10,95 @@
 
 
 int
-(isalnum)(c)
-int c;
+(isalnum)(int c)
 {
 	return(isalnum(c));
 }
 
 
 int
-(isalpha)(c)
-int c;
+(isalpha)(int c)
 {
 	return(isalpha(c));
 }
 
 
 int
-(iscntrl)(c)
-int c;
+(iscntrl)(int c)
 {
 	return(iscntrl(c));
 }
 
 
 int
-(isdigit)(c)
-int c;
+(isdigit)(int c)
 {
 	return(isdigit(c));
 }
 
 
 int
-(isgraph)(c)
-int c;
+(isgraph)(int c)
 {
 	return(isgraph(c));
 }
 
 
 int
-(islower)(c)
-int c;
+(islower)(int c)
 {
 	return(islower(c));
 }
 
 
 int
-(isprint)(c)
-int c;
+(isprint)(int c)
 {
 	return(isprint(c));
 }
 
 
 int
-(ispunct)(c)
-int c;
+(ispunct)(int c)
 {
 	return(ispunct(c));
 }
 
 
 int
-(isspace)(c)
-int c;
+(isspace)(int c)
 {
 	return(isspace(c));
 }
 
 
 int
-(isupper)(c)
-int c;
+(isupper)(int c)
 {
 	return(isupper(c));
 }
 
 
 int
-(isxdigit)(c)
-int c;
+(isxdigit)(int c)
 {
 	return(isxdigit(c));
 }
 
 
 int
-toupper(c)
-int c;
+toupper(int c)
 {
 	return(islower(c) ? (c ^ 0x20) : c);
 }
 
 
 int
-tolower(c)
-int c;
+tolower(int c)
 {
 	return(isupper(c) ? (c ^ 0x20) : c);
 }
 
-
-#undef __ctype
 
 #define __UPPX			(__XDIG|__UPPR)
 #define __LOWX			(__XDIG|__LOWR)

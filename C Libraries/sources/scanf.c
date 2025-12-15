@@ -2,7 +2,7 @@
 /*
  *  scanf.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -11,17 +11,13 @@
 #include "limits.h"
 #include "ctype.h"
 #include "errno.h"
-#include "math.h"
 #include "ansi_private.h"
-#include "ansi_config.h"
 #include <SANE.h>
 
 static void clearset(int);
 static void invertset(void);
 static void setbit(int);
 static int testbit(int);
-
-static void dtof(short, struct decrec *, void *);
 
 #define TRUE			1
 #define FALSE			0
@@ -47,14 +43,13 @@ struct decrec {
 	char			sig[SIGDIGLEN];
 };
 
+static void dtof(short, struct decrec *, void *);
+
 static char scanset[32];
 
 
 int
-_vfscanf(fp, fmt, arg)
-FILE *fp;
-char *fmt;
-va_list arg;
+_vfscanf(FILE *fp, const char *fmt, va_list arg)
 {
 	int nassigned = 0, nconverted = 0, nread = 0;
 	int overflow, state;
@@ -227,14 +222,12 @@ conv:	switch (c) {
 				
 			case 'n':
 				result = nread;
+				if (!F.suppress)
+					--nassigned;
 				goto assign;
 				
 				/*  others  */
 			
-			case 'A': case 'B': case 'C': case 'D': case 'H':
-			case 'M': case 'N': case 'O': case 'P': case 'Q':
-			case 'R': case 'S': case 'T': case 'U': case 'V':
-			/* (extra cases force this to be an indexed switch) */
 			default:
 				if (c != '%')
 					goto done;
@@ -268,7 +261,8 @@ string:
 			if (!testbit(c))
 				break;
 			F.valid = TRUE;
-			*s++ = c;
+			if (!F.suppress)
+				*s++ = c;
 			if (F.fieldWidth == 0)
 				goto endstring;
 		}
@@ -401,11 +395,15 @@ scan:	result = 0;
 					if (c >= '0' && c <= '9') {
 						F.valid = TRUE;
 						if (c != '0' || D.sig[0]) {
-							if (D.sig[0] < sizeof D.sig - 1)
-								D.sig[++D.sig[0]] = c;
-							if (F.dot)
-								--D.exp;
+							if (D.sig[0] >= sizeof D.sig - 1) {
+								if (!F.dot)
+									++D.exp;
+								break;
+							}
+							D.sig[++D.sig[0]] = c;
 						}
+						if (F.dot)
+							--D.exp;
 					}
 					else if (c == '.' && !F.dot)
 						F.dot = TRUE;
@@ -504,7 +502,14 @@ assign:
 #ifndef _NOFLOATING_
 			if (F.floating) {
 				D.exp = result;
-				if (F.lSize || F.LSize)
+				if (F.lSize) {
+#if __option(double_8)
+					F.hSize = TRUE;
+#else
+					F.LSize = TRUE;
+#endif
+				}
+				if (F.LSize)
 					dtof(FFEXT, &D, s);
 				else if (F.hSize)
 					dtof(FFDBL, &D, s);
@@ -542,8 +547,7 @@ done:
  */
 
 static void
-clearset(whitespace)
-int whitespace;
+clearset(int whitespace)
 {
 	asm {
 		lea		scanset,a0
@@ -571,8 +575,7 @@ int whitespace;
  */
 
 static void
-setbit(c)
-int c;
+setbit(int c)
 {
 	scanset[c >> 3] |= (1 << (c & 7));
 }
@@ -584,7 +587,7 @@ int c;
  */
 
 static void
-invertset()
+invertset(void)
 {
 	asm {
 		lea		scanset,a0
@@ -606,8 +609,7 @@ invertset()
  */
 
 static int
-testbit(c)
-int c;
+testbit(int c)
 {
 	return(scanset[c >> 3] & (1 << (c & 7)));
 }
@@ -618,27 +620,25 @@ int c;
 
 #ifndef _NOFLOATING_
 static void
-dtof(code, d, p)
-short code;
-register struct decrec *d;
-void *p;
+dtof(short code, struct decrec *d, void *p)
 {
-	short excp, class, c = '0';
-#ifdef _MC68881_
+	short excp, kind, c = '0';
+#if __option(mc68881) || !__option(native_fp)
 	register short *q = p;
 	
-	p = q + 1;
+	if (code == FFEXT)
+		p = q + 1;
 #endif
 	fp68k(&excp, FPROCENTRY);
 	if (d->sig[0]) {
-		fp68k(d, p, FOD2B + code);
+		fp68k(d, p, (short) (FOD2B + code));
 		fp68k(&excp, FGETENV);
-		fp68k(p, &class, FOCLASS + code);
-		if (class < 0)
-			class = -class;
-		if (class == FCINF || (excp & (OVERFLOW<<8)))
+		fp68k(p, &kind, (short) (FOCLASS + code));
+		if (kind < 0)
+			kind = -kind;
+		if (kind == FCINF || (excp & (OVERFLOW<<8)))
 			c = 'I';
-		else if (class == FCNORM && !(excp & (UNDERFLOW<<8)))
+		else if (kind == FCNORM && !(excp & (UNDERFLOW<<8)))
 			goto done;
 		errno = ERANGE;
 	}
@@ -650,14 +650,18 @@ void *p;
 	d->exp = 0;
 	d->sig[0] = 1;
 	d->sig[1] = c;
-	fp68k(d, p, FOD2B + code);
+	fp68k(d, p, (short) (FOD2B + code));
 
 		/*  done  */
 
 done:
-#ifdef _MC68881_
-	q[0] = q[1];
-	q[1] = 0;
+#if __option(mc68881) || !__option(native_fp)
+	if (code == FFEXT) {
+		q[0] = q[1];
+#if __option(native_fp)
+		q[1] = 0;
+#endif
+	}
 #endif
 	return;
 }

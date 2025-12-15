@@ -2,13 +2,19 @@
 /*
  *  rand.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
 #include "stdlib.h"
 
-static unsigned long seed = 1;
+static union {
+	unsigned long		next;
+	struct {
+		unsigned short		: 1;
+		unsigned short		n : 15;
+	}					bits;
+} seed = { 1 };
 
 
 /*
@@ -17,13 +23,10 @@ static unsigned long seed = 1;
  */
 
 int
-rand()
+rand(void)
 {
-	seed = seed * 1103515245 + 12345;
-	asm {
-		move.w	seed,d0			;  high word of long
-		andi.w	#0x7FFF,d0		;  remove high bit
-	}
+	seed.next = seed.next * 1103515245 + 12345;
+	return(seed.bits.n);
 }
 
 
@@ -33,8 +36,7 @@ rand()
  */
 
 void
-srand(n)
-unsigned n;
+srand(unsigned n)
 {
-	seed = n;
+	seed.next = n;
 }

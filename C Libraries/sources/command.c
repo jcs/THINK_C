@@ -2,13 +2,11 @@
 /*
  *  ccommand.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  *  This routine should be called from "main" as follows:
  *
- *		main(argc, argv)
- *		int argc;
- *		char **argv;
+ *		main(int argc, char **argv)
  *		{
  *			argc = ccommand(&argv);
  *			...
@@ -35,10 +33,10 @@ static Handle ditem(int);
 static void radio(int, int, int);
 static pascal void drawRing(DialogPtr, short);
 
-static void getfile(SFReply *);
-static void putfile(SFReply *);
+static Point getWhere = { 90, 82 };
+static Point putWhere = { 106, 104 };
+
 static void setfile(char *, SFReply *);
-pascal void pack3(...) = 0xA9EA;
 
 static void init_command_line(char *, char *);
 static int parse(char *, char *);
@@ -114,7 +112,7 @@ int
 ccommand(av)
 char ***av;
 {
-	int i, argc;
+	short i, argc;
 	SFReply input, output, scratch;
 	char buf[256];
 	
@@ -132,10 +130,10 @@ char ***av;
 	do {
 		ModalDialog(0, &i);
 		switch (i) {
-			case Cancel:
+			case cancel:
 				abort();
 			case inFile:
-				getfile(&scratch);
+				SFGetFile(getWhere, "", NULL, 1, "TEXT", NULL, &scratch);
 				if (!scratch.good)
 					break;
 				input = scratch;
@@ -145,7 +143,7 @@ char ***av;
 				break;
 			case outFile:
 			case outEcho:
-				putfile(&scratch);
+				SFPutFile(putWhere, "", "", NULL, &scratch);
 				if (!scratch.good)
 					break;
 				output = scratch;
@@ -155,7 +153,7 @@ char ***av;
 				radio(outChoice = i, outCon, 4);
 				break;
 		}
-	} while (i != OK);
+	} while (i != ok);
 	
 		/*  parse command line  */
 		
@@ -200,7 +198,7 @@ char ***av;
  */
 
 static void
-create_dialog()
+create_dialog(void)
 {
 	Handle items;
 	
@@ -210,9 +208,9 @@ create_dialog()
 		_PtrToHand
 		move.l	a0,items
 	}
-	dp = NewDialog(0, &bounds, "", 0, 1, -1, 0, 0, items);
-	SetCTitle(ditem(OK), "\pOK");
-	SetCTitle(ditem(Cancel), "\pCancel");
+	dp = NewDialog(0, &bounds, "", 0, 1, (Ptr) -1, 0, 0, items);
+	SetCTitle(ditem(ok), "\pOK");
+	SetCTitle(ditem(cancel), "\pCancel");
 	SetCTitle(ditem(inCon), "\pconsole");
 	SetCTitle(ditem(inFile), "\pfile");
 	SetCTitle(ditem(outCon), "\pconsole");
@@ -231,8 +229,7 @@ create_dialog()
  */
 
 static Handle
-ditem(i)
-int i;
+ditem(int i)
 {
 	short kind;
 	Handle item;
@@ -249,8 +246,7 @@ int i;
  */
 
 static void
-radio(i, j, n)
-int i, j, n;
+radio(int i, int j, int n)
 {
 	for (; n--; j++)
 		SetCtlValue(ditem(j), i == j);
@@ -263,9 +259,7 @@ int i, j, n;
  */
 
 static pascal void
-drawRing(dp, i)
-DialogPtr dp;
-short i;
+drawRing(DialogPtr dp, short i)
 {
 	PenNormal();
 	PenSize(3, 3);
@@ -278,49 +272,18 @@ short i;
 
 
 /*
- *  getfile - call SFGetFile
- *
- */
-
-static void
-getfile(reply)
-SFReply *reply;
-{
-	pack3(0x005A0052, "", NULL, 1, "TEXT", NULL, reply, 2);
-}
-
-
-/*
- *  putfile - call SFPutFile
- *
- */
-
-static void
-putfile(reply)
-SFReply *reply;
-{
-	pack3(0x006A0068, "", "", NULL, reply, 1);
-}
-
-
-/*
  *  setfile - prepare to open file
  *
  */
 
 static void
-setfile(buf, reply)
-char *buf;
-SFReply *reply;
+setfile(char *buf, SFReply *reply)
 {
-	ioParam pb;
+	IOParam pb;
 	
 	pb.ioNamePtr = 0;
 	pb.ioVRefNum = reply->vRefNum;
-	asm {
-		lea		pb,a0
-		_PBSetVol
-	}
+	PBSetVolSync(&pb);
 	sprintf(buf, "%#s", reply->fName);
 }
 
@@ -337,8 +300,7 @@ SFReply *reply;
  */
 
 static void
-init_command_line(buf1, buf2)
-char *buf1, *buf2;
+init_command_line(char *buf1, char *buf2)
 {
 	register char *s, *t = buf2;
 	int c, space = 0, dquote = 0, squote = 0, quote = 0;
@@ -377,8 +339,7 @@ char *buf1, *buf2;
  */
 
 static int
-parse(s, t)
-register char *s, *t;
+parse(char *s, char *t)
 {
 	int c, quote = 0, argc = 0;
 		

@@ -2,15 +2,13 @@
 /*
  *  stdlib.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_stdlib
+#pragma once
 
-#ifndef NULL
 #define NULL		((void *) 0)
-#endif
 
 #define EXIT_SUCCESS			0
 #define EXIT_FAILURE			(-1)
@@ -20,22 +18,15 @@
 typedef struct { int quot, rem; } div_t;
 typedef struct { long quot, rem; } ldiv_t;
 
-#ifndef __size_t
-#define __size_t
-typedef unsigned long size_t;
-#endif
+#include "size_t.h"
+#include "wchar_t.h"
 
-#ifndef __wchar_t
-#define __wchar_t
-typedef char wchar_t;
-#endif
-
-double atof(char *);
-int atoi(char *);
-long atol(char *);
-double strtod(char *, char **);
-long strtol(char *, char **, int);
-unsigned long strtoul(char *, char **, int);
+double atof(const char *);
+int atoi(const char *);
+long atol(const char *);
+double strtod(const char *, char **);
+long strtol(const char *, char **, int);
+unsigned long strtoul(const char *, char **, int);
 
 int rand(void);
 void srand(unsigned);
@@ -46,28 +37,33 @@ void *malloc(size_t);
 void *realloc(void *, size_t);
 
 void abort(void);
-int atexit(void (*)());
+int atexit(void (*)(void));
 void exit(int);
-char *getenv(char *);
-int system(char *);
+char *getenv(const char *);
+int system(const char *);
 
-void *bsearch(void *, void *, size_t, size_t, int (*)());
-void qsort(void *, size_t, size_t, int (*)());
+typedef int (*__cmp_func)(const void *, const void *);
+void *bsearch(const void *, const void *, size_t, size_t, __cmp_func);
+void qsort(void *, size_t, size_t, __cmp_func);
 
 int abs(int);
 div_t div(int, int);
 long labs(long);
 ldiv_t ldiv(long, long);
 
-int mblen(char *, size_t);
-int mbtowc(wchar_t *, char *, size_t);
+int mblen(const char *, size_t);
+int mbtowc(wchar_t *, const char *, size_t);
 int wctomb(char *, wchar_t);
 
-size_t mbstowcs(wchar_t *, char *, size_t);
-size_t wcstombs(char *, wchar_t *, size_t);
+size_t mbstowcs(wchar_t *, const char *, size_t);
+size_t wcstombs(char *, const wchar_t *, size_t);
 
+typedef void (*__exit_func)(void);
 void _exit(int);
-int _atexit(void (*)());
+int _atexit(__exit_func);
 void _exiting(int);
 extern int _abnormal_exit;
-void _qsort(size_t, int (*)(), void (*)());
+
+typedef int (*__cmp1_func)(size_t, size_t);
+typedef void (*__swap1_func)(size_t, size_t);
+void _qsort(size_t, __cmp1_func, __swap1_func);

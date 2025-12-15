@@ -2,7 +2,7 @@
 /*
  *  iomisc.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -12,7 +12,6 @@
 #include "string.h"
 #include "errno.h"
 #include "ansi_private.h"
-#include "ansi_config.h"
 
 
 #ifdef _NOCONSOLE_
@@ -31,7 +30,7 @@ FILE __file[FOPEN_MAX] = { { 1 }, { 1 }, { 1 } };
  */
 
 FILE *
-__getfile()
+__getfile(void)
 {
 	register FILE *fp;
 	int n;
@@ -49,72 +48,56 @@ __getfile()
 
 
 int
-fprintf(fp, fmt)
-FILE *fp;
-char *fmt;
+fprintf(FILE *fp, const char *fmt, ...)
 {
 	return(vfprintf(fp, fmt, __va(fmt)));
 }
 
 
 int
-printf(fmt)
-char *fmt;
+printf(const char *fmt, ...)
 {
 	return(vprintf(fmt, __va(fmt)));
 }
 
 
 int
-vprintf(fmt, p)
-char *fmt;
-void *p;
+vprintf(const char *fmt, void *p)
 {
 	return(vfprintf(stdout, fmt, p));
 }
 
 
 int
-fscanf(fp, fmt)
-FILE *fp;
-char *fmt;
+fscanf(FILE *fp, const char *fmt, ...)
 {
 	return(_vfscanf(fp, fmt, __va(fmt)));
 }
 
 
 int
-scanf(fmt)
-char *fmt;
+scanf(const char *fmt, ...)
 {
 	return(_vscanf(fmt, __va(fmt)));
 }
 
 
 int
-_vscanf(fmt, p)
-char *fmt;
-void *p;
+_vscanf(const char *fmt, void *p)
 {
 	return(_vfscanf(stdin, fmt, p));
 }
 
 
 void
-setbuf(fp, buf)
-FILE *fp;
-char *buf;
+setbuf(FILE *fp, char *buf)
 {
 	setvbuf(fp, buf, buf ? _IOFBF : _IONBF, BUFSIZ);
 }
 
 
 int
-setvbuf(fp, buf, mode, size)
-register FILE *fp;
-char *buf;
-int mode;
-size_t size;
+setvbuf(FILE *fp, char *buf, int mode, size_t size)
 {
 	int mybuf = 0;
 	
@@ -151,8 +134,7 @@ size_t size;
 
 
 int
-fflush(fp)
-register FILE *fp;
+fflush(FILE *fp)
 {
 	int result, n;
 	
@@ -170,8 +152,7 @@ register FILE *fp;
 
 
 int
-fclose(fp)
-register FILE *fp;
+fclose(FILE *fp)
 {
 	int result = 0;
 

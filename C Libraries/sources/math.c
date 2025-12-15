@@ -2,84 +2,382 @@
 /*
  *  math.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
+#define _NOINTRINSICS_
+#define _NOSYNONYMS_
 #include "math.h"
 #include "errno.h"
+#include "limits.h"
+
+#if !__option(mc68881)
 #include <SANE.h>
+#endif
+
+
+/* ---------- constants ---------- */
+
+
+	/*  macro for building extended constants  */
+
+#if !__option(native_fp)
+	#define _X_(x)		x, x
+#elif __option(mc68881)
+	#define _X_(x)		x, 0x0000
+#else
+	#define _X_(x)		x
+#endif
 
 
 	/*  global constants (defined in float.h and math.h)  */
 
-short __FLT_MAX[] = { 0x7F7F, 0xFFFF };
-short __FLT_MIN[] = { 0x0080, 0x0000 };
-short __FLT_EPSILON[] = { 0x3400, 0x0000 };
+short __F_MIN[]			= { 0x0080, 0x0000 };
+short __F_MAX[]			= { 0x7F7F, 0xFFFF };
+short __F_EPSILON[]		= { 0x3400, 0x0000 };
 
-short __DBL_MAX[] = { 0x7FFE, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF };
-short __DBL_MIN[] = { 0x0000, 0x8000, 0x0000, 0x0000, 0x0000 };
-short __DBL_EPSILON[] = { 0x3FC0, 0x8000, 0x0000, 0x0000, 0x0000 };
+#if __option(double_8)
+short __D_MIN[]			= { 0x0010, 0x0000, 0x0000, 0x0000 };
+short __D_MAX[]			= { 0x7FEF, 0xFFFF, 0xFFFF, 0xFFFF };
+short __D_EPSILON[]		= { 0x3CB0, 0x0000, 0x0000, 0x0000 };
+short __D_INF[]			= { 0x7FF0, 0x0000, 0x0000, 0x0000 };
+#endif
 
-short __HUGE_VAL[] = { 0x7FFF, 0x0000, 0x0000, 0x0000, 0x0000 };
+short __X_MIN[]			= { _X_(0x0000), 0x8000, 0x0000, 0x0000, 0x0000 };
+short __X_MAX[]			= { _X_(0x7FFE), 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF };
+short __X_EPSILON[]		= { _X_(0x3FC0), 0x8000, 0x0000, 0x0000, 0x0000 };
+#if !__option(double_8)
+short __X_INF[]			= { _X_(0x7FFF), 0x0000, 0x0000, 0x0000, 0x0000 };
+#endif
 
 
 	/*  local constants  */
 
-static short NegInf[] = { 0xFFFF, 0x0000, 0x0000, 0x0000, 0x0000 };
-#define NegInf		(* (double *) NegInf)
+#if __option(double_8)
+static short NegInf[]	= { 0xFFF0, 0x0000, 0x0000, 0x0000 };
+#else
+static short NegInf[]	= { _X_(0xFFFF), 0x0000, 0x0000, 0x0000, 0x0000 };
+#endif
+
 #define Inf			HUGE_VAL
+#define NegInf		(* (double *) NegInf)
 
-static short Threshold[] = { 0x3FDE, 0x8000, 0x0000, 0x0000, 0x0000 };
-#define Threshold	(* (double *) Threshold)
-
-static double Zero = 0.0;
-static double One = 1.0;
-static double Two = 2.0;
-static double MinusOne = -1.0;
-static double MinusTwo = -2.0;
-static double PointFive = 0.5;
-static double PointTwoFive = 0.25;
 static double Pi = 3.14159265358979323846;
-static double Log2Ten = 3.321928094887362348;
+
+#if !__option(mc68881)
+static short Threshold[] = { _X_(0x3FDE), 0x8000, 0x0000, 0x0000, 0x0000 };
+#define Threshold	(* (_double *) Threshold)
+static _double Log2Ten = 3.321928094887362348;
+#endif
 
 
-	/*  environmental control  */
-
-static short env;
-
-#define Reset()				{ fp68k(&env, FPROCENTRY); }
-#define RoundUp()			{ env = 0x2000; fp68k(&env, FSETENV); }
-#define RoundDown()			{ env = 0x4000; fp68k(&env, FSETENV); }
+/* ---------- SANE calls ---------- */
 
 
-	/*  error checking  */
+#if !__option(mc68881)
+
+#if __option(native_fp)
+
+	#define addr(p)			p
+	#define univ(p)			p
+
+#else
+
+	#pragma parameter A0 addr(A0)
+	static extended80 *addr(_double *) = {
+		0x5488,							//		addq.l	#2,a0
+	};
+	
+	#pragma parameter A0 univ(A0)
+	static _double *univ(_double *) = {
+		0x30A8, 0x0002					//		move.w	2(a0),(a0)
+	};
+
+#endif
+
+#define ABS(p)			(fp68k(addr(p), FABSX), univ(p))
+#define ATAN(p)			(elems68k(addr(p), FATANX), univ(p))
+#define COS(p)			(elems68k(addr(p), FCOSX), univ(p))
+#define EXP(p)			(elems68k(addr(p), FEXPX), univ(p))
+#define EXP1(p)			(elems68k(addr(p), FEXP1X), univ(p))
+#define LN(p)			(elems68k(addr(p), FLNX), univ(p))
+#define LOG2(p)			(elems68k(addr(p), FLOG2X), univ(p))
+#define REM(p, q)		(fp68k(addr(q), addr(p), FREMX), univ(p))
+#define RINT(p)			(fp68k(addr(p), FRINTX), univ(p))
+#define SCALB(p, q)		(fp68k(q, addr(p), FSCALBX), univ(p))
+#define SIN(p)			(elems68k(addr(p), FSINX), univ(p))
+#define SQRT(p)			(fp68k(addr(p), FSQRTX), univ(p))
+#define TAN(p)			(elems68k(addr(p), FTANX), univ(p))
+#define TINT(p)			(fp68k(addr(p), FTINTX), univ(p))
+#define XPWRY(p, q)		(elems68k(addr(q), addr(p), FXPWRY), univ(p))
+
+#pragma parameter A0 xfersign(A1,A0)
+static _double *xfersign(_double *, _double *) = {
+	0x7007,								//		moveq	#7,d0
+	0x0190,								//		bclr	d0,(a0)
+	0x0111,								//		btst	d0,(a1)
+	0x6702,								//		beq.s	@1
+	0x01D0,								//		bset	d0,(a0)
+#if !__option(native_fp)				//	@1
+	0x3150,	0x0002,						//		move.w	(a0),2(a0)
+#endif
+};
+
+#endif
+
+
+/* ---------- SANE primitives ---------- */
+
+
+#if !__option(mc68881)
+
+static _double _atan(_double x) { return(*ATAN(&x)); }
+static _double _cos(_double x) { return(*COS(&x)); }
+static _double _exp(_double x) { return(*EXP(&x)); }
+static _double _fabs(_double x) { return(*ABS(&x)); }
+static _double _int(_double x) { return(*RINT(&x)); }
+static _double _intrz(_double x) { return(*TINT(&x)); }
+static _double _log(_double x) { return(*LN(&x)); }
+static _double _log10(_double x) { return(*LOG2(&x) / Log2Ten); }
+static _double _pow(_double x, _double y) { return(*XPWRY(&x, &y)); }
+static _double _sin(_double x) { return(*SIN(&x)); }
+static _double _sqrt(_double x) { return(*SQRT(&x)); }
+static _double _tan(_double x) { return(*TAN(&x)); }
+
+static _double _acos(_double x)
+{
+	return(2 * _atan(_sqrt((1 - x) / (1 + x))));
+}
+
+static _double _asin(_double x)
+{
+	_double y = _fabs(x);
+
+	if (y > .5) {
+		y = 1 - y;
+		y = 2 * y - y * y;
+	}
+	else
+		y = 1 - y * y;
+	return(_atan(x / _sqrt(y)));
+}
+
+static _double _cosh(_double x)
+{
+	x = .5 * _exp(_fabs(x));
+	return(x + .25 / x);
+}
+
+static _double _sinh(_double x)
+{
+	_double y = _fabs(x);
+	
+	if (y <= Threshold)
+		return(x);
+	EXP1(&y);
+	y += y / (y + 1);
+	y *= .5;
+	return(*xfersign(&x, &y));
+}
+
+static _double _tanh(_double x)
+{
+	_double y = _fabs(x);
+
+	if (y <= Threshold)
+		return(x);
+	y *= -2;
+	EXP1(&y);
+	y /= y + 2;
+	return(*xfersign(&x, &y));
+}
+
+static _double _frexp(_double x, int *nptr)
+{
+	_double y = _fabs(x);
+	_double z = 2;
+	long n = *LOG2(&y);
+
+	y -= n;
+	XPWRY(&z, &y);
+	if (z >= 1) {
+		z *= .5;
+		++n;
+	}
+	else if (z < .5) {
+		z += z;
+		--n;
+	}
+	*nptr = n;
+	return(*xfersign(&x, &z));
+}
+
+static _double _ldexp(_double x, int n)
+{
+#if __option(int_4)
+	short m = n;
+	if (m != n) {
+		if (n < 0)
+			m = SHRT_MIN;
+		else
+			m = SHRT_MAX;
+	}
+	SCALB(&x, &m);
+#else
+	SCALB(&x, &n);
+#endif
+	return(x);
+}
+
+static _double _fmod(register _double x, _double y)
+{
+	_double z = x;
+
+	ABS(&y);
+	REM(&z, &y);
+	if (x > 0 && z < 0)
+		z += y;
+	else if (x < 0 && z > 0)
+		z -= y;
+	return(z);
+}
+
+#endif
+
+
+/* ---------- 68881 primitives ---------- */
+
+
+#if __option(mc68881)
+
+_double _getexp(_double) : 0x1E;
+_double _getman(_double) : 0x1F;
+_double _intrz(_double) : 0x03;
+_double _int(_double) : 0x01;
+
+static _double _fmod(register _double x, _double y)
+{
+	asm {
+		fmod.x	y,x
+	}
+	return(x);
+}
+
+static _double _frexp(_double x, int *nptr)
+{
+	*nptr = 1 + (int) _getexp(x);
+	return(.5 * _getman(x));
+}
+
+static _double _ldexp(register _double x, int n)
+{
+	asm {
+#if __option(int_4)
+		fscale.l  n,x
+#else
+		fscale.w  n,x
+#endif
+	}
+	return(x);
+}
+
+static _double _pow(_double x, _double y)
+{
+	return(_exp(y * _log(x)));
+}
+
+#endif
+
+
+/* ---------- error checking ---------- */
+
 
 #define DomainCheck(test, result)					\
-	if (test) {										\
-		errno = EDOM;								\
-		return(result);								\
-	}
+	do {											\
+		if (test) {									\
+			errno = EDOM;							\
+			return(result);							\
+		}											\
+	} while (0)
 
-#define RangeCheck(target, result)					\
-	if ((fp68k(&env, FGETENV), env) & 0x0F00) {		\
-		errno = ERANGE;								\
-		target = result;							\
-	}
+#if !__option(mc68881)
+
+	#define Reset()										\
+		do {											\
+			short env;									\
+			fp68k(&env, FPROCENTRY);					\
+		} while (0)
+
+	#define RangeCheck(target, result)					\
+		do {											\
+			short env;									\
+			fp68k(&env, FGETENV);						\
+			if (env & 0x0D00) {							\
+				errno = ERANGE;							\
+				target = result;						\
+			}											\
+		} while (0)
+
+#else
+
+	static void Reset(void) = {
+		0x7000,						//		moveq	#0,d0
+		0xF200, 0x8800,				//		fmove.l	d0,fpsr
+	};
+	
+	static long _fpsr(void) = {
+		0xF200, 0xA800,				//		fmove.l	fpsr,d0
+	}; 
+	
+	#define RangeCheck(target, result)					\
+		do {											\
+			if (_fpsr() & 0xD0) {						\
+				errno = ERANGE;							\
+				target = result;						\
+			}											\
+		} while (0)
+
+#endif
 
 
-/*
- *  xfersign - transfer sign of a value
- *
- */
+/* ---------- rounding control ---------- */
 
-static void
-xfersign(double *xp, register double *yp)
-{
-	* (short *) yp &= 0x7FFF;
-	if (* (short *) xp < 0)
-		* (short *) yp |= 0x8000;
-}
+
+#if !__option(mc68881)
+	
+	#define RoundUp()									\
+		do {											\
+			short env = 0x2000;							\
+			fp68k(&env, FSETENV);						\
+		} while (0)
+	
+	#define RoundDown()									\
+		do {											\
+			short env = 0x4000;							\
+			fp68k(&env, FSETENV);						\
+		} while (0)
+	
+	#define RoundNormal()		Reset()
+
+#else
+
+	static void RoundUp(void) = {
+		0x7030,						//		moveq	#0x30,d0
+		0xF200, 0x9000,				//		fmove.l	d0,fpcr
+	};
+	
+	static void RoundDown(void) = {
+		0x7020,						//		moveq	#0x20,d0
+		0xF200, 0x9000,				//		fmove.l	d0,fpcr
+	};
+	
+	static void RoundNormal(void) = {
+		0x7000,						//		moveq	#0,d0
+		0xF200, 0x9000,				//		fmove.l	d0,fpcr
+	};
+
+#endif
 
 
 /* ---------- trigonometric functions ---------- */
@@ -90,11 +388,10 @@ xfersign(double *xp, register double *yp)
  *
  */
 
-double acos(x)
-double x;
+double acos(double x)
 {
-	DomainCheck(x > One || x < MinusOne, Zero);
-	return(Two * atan(sqrt((One - x) / (One + x))));
+	DomainCheck(x > 1 || x < -1, 0);
+	return(_acos(x));
 }
 
 
@@ -103,19 +400,10 @@ double x;
  *
  */
 
-double asin(x)
-double x;
+double asin(double x)
 {
-	double y = fabs(x);
-
-	DomainCheck(y > One, Zero);
-	if (y > PointFive) {
-		y = One - y;
-		y = Two * y - y * y;
-	}
-	else
-		y = One - y * y;
-	return(atan(x / sqrt(y)));
+	DomainCheck(x > 1 || x < -1, 0);
+	return(_asin(x));
 }
 
 
@@ -124,11 +412,9 @@ double x;
  *
  */
 
-double atan(x)
-double x;
+double atan(double x)
 {
-	elems68k(&x, FATANX);
-	return(x);
+	return(_atan(x));
 }
 
 
@@ -137,16 +423,18 @@ double x;
  *
  */
 
-double atan2(y, x)
-double y, x;
+double atan2(double y, double x)
 {
 	double z;
 
-	DomainCheck(x == 0 && y == 0, Zero);
-	z = atan(fabs(y / x));
-	if (x < 0)
-		z = Pi - z;
-	xfersign(&y, &z);
+	DomainCheck(x == 0 && y == 0, 0);
+	z = _atan(y / x);
+	if (x < 0) {
+		if (y < 0)
+			z -= Pi;
+		else
+			z += Pi;
+	}
 	return(z);
 }
 
@@ -156,11 +444,9 @@ double y, x;
  *
  */
 
-double cos(x)
-double x;
+double cos(double x)
 {	
-	elems68k(&x, FCOSX);
-	return(x);
+	return(_cos(x));
 }
 
 
@@ -169,11 +455,9 @@ double x;
  *
  */
 
-double sin(x)
-double x;
+double sin(double x)
 {
-	elems68k(&x, FSINX);
-	return(x);
+	return(_sin(x));
 }
 
 
@@ -182,11 +466,10 @@ double x;
  *
  */
 
-double tan(x)
-double x;
+double tan(double x)
 {
 	Reset();
-	elems68k(&x, FTANX);
+	x = _tan(x);
 	RangeCheck(x, Inf);
 	return(x);
 }
@@ -200,12 +483,10 @@ double x;
  *
  */
 
-double cosh(x)
-double x;
+double cosh(double x)
 {
 	Reset();
-	x = PointFive * exp(fabs(x));
-	x += PointTwoFive / x;
+	x = _cosh(x);
 	RangeCheck(x, Inf);
 	return(x);
 }
@@ -216,19 +497,15 @@ double x;
  *
  */
 
-double sinh(x)
-double x;
+double sinh(double x)
 {
-	double y = fabs(x);
+	double y;
 	
-	if (y > Threshold) {
-		Reset();
-		elems68k(&y, FEXP1X);
-		y += y / (y + One);
-		y *= PointFive;
-		RangeCheck(y, Inf);
-	}
-	xfersign(&x, &y);
+	Reset();
+	y = _sinh(_fabs(x));
+	RangeCheck(y, Inf);
+	if (x < 0)
+		y = -y;
 	return(y);
 }
 
@@ -238,18 +515,9 @@ double x;
  *
  */
 
-double tanh(x)
-double x;
+double tanh(double x)
 {
-	double y = fabs(x);
-
-	if (y > Threshold) {
-		y *= MinusTwo;
-		elems68k(&y, FEXP1X);
-		y /= y + Two;
-	}
-	xfersign(&x, &y);
-	return(y);
+	return(_tanh(x));
 }
 
 
@@ -261,11 +529,10 @@ double x;
  *
  */
 
-double exp(x)
-double x;
+double exp(double x)
 {
 	Reset();
-	elems68k(&x, FEXPX);
+	x = _exp(x);
 	RangeCheck(x, Inf);
 	return(x);
 }
@@ -279,29 +546,13 @@ double x;
  *
  */
 
-double frexp(x, nptr)
-double x;
-register int *nptr;
+double frexp(double x, int *nptr)
 {
-	double y = fabs(x), z = Two;
-	
-	if (y == 0) {
+	if (x == 0) {
 		*nptr = 0;
-		return(Zero);
+		return(0);
 	}
-	elems68k(&y, FLOG2X);
-	y -= *nptr = y;
-	elems68k(&y, &z, FXPWRY);
-	if (z >= One) {
-		z *= PointFive;
-		++*nptr;
-	}
-	else if (z < PointFive) {
-		z += z;
-		--*nptr;
-	}
-	xfersign(&x, &z);
-	return(z);
+	return(_frexp(x, nptr));
 }
 
 
@@ -310,14 +561,16 @@ register int *nptr;
  *
  */
 
-double ldexp(x, n)
-double x;
-int n;
+double ldexp(double x, int n)
 {
+	double y;
+
 	Reset();
-	fp68k(&n, &x, FSCALBX);
-	RangeCheck(x, Inf);
-	return(x);
+	y = _ldexp(_fabs(x), n);
+	RangeCheck(y, Inf);
+	if (x < 0)
+		y = -y;
+	return(y);
 }
 
 
@@ -326,12 +579,11 @@ int n;
  *
  */
 
-double log(x)
-double x;
+double log(double x)
 {
 	DomainCheck(x < 0, NegInf);
 	Reset();
-	elems68k(&x, FLNX);
+	x = _log(x);
 	RangeCheck(x, NegInf);
 	return(x);
 }
@@ -342,13 +594,11 @@ double x;
  *
  */
 
-double log10(x)
-double x;
+double log10(double x)
 {
 	DomainCheck(x < 0, NegInf);
 	Reset();
-	elems68k(&x, FLOG2X);	/* LOG2 is much faster than LN */
-	x /= Log2Ten;
+	x = _log10(x);
 	RangeCheck(x, NegInf);
 	return(x);
 }
@@ -359,13 +609,13 @@ double x;
  *
  */
 
-double modf(x, nptr)
-double x;
-register double *nptr;
+double modf(double x, double *nptr)
 {
-	*nptr = x;
-	fp68k(nptr, FTINTX);
-	return(x - *nptr);
+	_double y = _intrz(x);
+
+	if (nptr)
+		*nptr = y;
+	return(x - y);
 }
 
 
@@ -377,27 +627,27 @@ register double *nptr;
  *
  */
 
-double pow(x, y)
-double x, y;
+double pow(double x, double y)
 {
 	int odd = 0;
-	double z;
 	
 	if (x == 0) {
 		DomainCheck(y <= 0, NegInf);
-		return(Zero);
+		return(0);
 	}
 	if (y == 0)
-		return(One);
+		return(1);
 	if (x < 0) {
-		DomainCheck(modf(y, &y), NegInf);
+		DomainCheck(modf(y, 0), NegInf);
 		x = -x;
-		odd = fmod(y, Two);
+		odd = _fmod(y, 2);
 	}
 	Reset();
-	elems68k(&y, &x, FXPWRY);
+	x = _pow(x, y);
 	RangeCheck(x, Inf);
-	return(odd ? -x : x);
+	if (odd)
+		x = -x;
+	return(x);
 }
 
 
@@ -406,12 +656,10 @@ double x, y;
  *
  */
 
-double sqrt(x)
-double x;
+double sqrt(double x)
 {
-	DomainCheck(x < 0, Zero);
-	fp68k(&x, FSQRTX);
-	return(x);
+	DomainCheck(x < 0, 0);
+	return(_sqrt(x));
 }
 
 
@@ -423,12 +671,11 @@ double x;
  *
  */
 
-double ceil(x)
-double x;
+double ceil(double x)
 {
 	RoundUp();
-	fp68k(&x, FRINTX);
-	Reset();
+	x = _int(x);
+	RoundNormal();
 	return(x);
 }
 
@@ -438,11 +685,9 @@ double x;
  *
  */
 
-double fabs(x)
-double x;
+double fabs(double x)
 {
-	fp68k(&x, FABSX);
-	return(x);
+	return(_fabs(x));
 }
 
 
@@ -451,12 +696,11 @@ double x;
  *
  */
 
-double floor(x)
-double x;
+double floor(double x)
 {
 	RoundDown();
-	fp68k(&x, FRINTX);
-	Reset();
+	x = _int(x);
+	RoundNormal();
 	return(x);
 }
 
@@ -469,17 +713,8 @@ double x;
  *
  */
 
-double fmod(x, y)
-double x, y;
+double fmod(double x, double y)
 {
-	double z = x;
-
-	DomainCheck(y == 0, Zero);
-	fp68k(&y, FABSX);
-	fp68k(&y, &z, FREMX);
-	if (x > 0 && z < 0)
-		z += y;
-	else if (x < 0 && z > 0)
-		z -= y;
-	return(z);
+	DomainCheck(y == 0, 0);
+	return(_fmod(x, y));
 }

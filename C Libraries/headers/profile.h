@@ -2,11 +2,11 @@
 /*
  *  profile.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_profile
+#pragma once
 
 void InitProfile(unsigned, unsigned);
 void DumpProfile(void);

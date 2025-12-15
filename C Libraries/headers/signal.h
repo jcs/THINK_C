@@ -2,14 +2,14 @@
 /*
  *  signal.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_signal
+#pragma once
 
 typedef int sig_atomic_t;
-typedef void (*__sig_func)();
+typedef void (*__sig_func)(int);
 
 #define SIG_DFL		((__sig_func) 0)
 #define SIG_ERR		((__sig_func) -1)

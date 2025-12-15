@@ -2,7 +2,7 @@
 /*
  *  assert.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -15,6 +15,6 @@
 #else
 
 	int __assert(char *, char *, int);
-	#define assert(x)	((void) ((x) ? 0 : __assert(#x, __FILE__, __LINE__)))
+	#define assert(x)	((void) ((x) || __assert(#x, __FILE__, __LINE__)))
 
 #endif

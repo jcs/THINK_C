@@ -2,24 +2,19 @@
 /*
  *  stdio.h
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-#define _H_stdio
+#pragma once
 
-#ifndef NULL
 #define NULL		((void *) 0)
-#endif
 
-#ifndef __size_t
-#define __size_t
-typedef unsigned long size_t;
-#endif
-
+#include "size_t.h"
 typedef unsigned long fpos_t;
+typedef struct __FILE FILE;
 
-typedef struct {
+struct __FILE {
 	unsigned		std : 1;
 	unsigned		binary : 1;
 	unsigned		eof : 1;
@@ -27,7 +22,7 @@ typedef struct {
 	unsigned		dirty : 1;
 	unsigned		mybuf : 1;
 	unsigned		append : 1;
-	unsigned		delete : 1;
+	unsigned		remove : 1;
 	unsigned		pushed : 1;
 	char			one;
 	unsigned char	pushc;
@@ -39,8 +34,8 @@ typedef struct {
 	fpos_t			pos;
 	fpos_t			len;
 	void			*window;
-	int				(*proc)();
-} FILE;
+	int				(*proc)(FILE *, int);
+};
 
 #define _IOFBF			0
 #define _IOLBF			1
@@ -64,56 +59,56 @@ typedef struct {
 
 extern FILE __file[FOPEN_MAX];
 
-int remove(char *);
-int rename(char *, char *);
+int remove(const char *);
+int rename(const char *, const char *);
 FILE *tmpfile(void);
 char *tmpnam(char *);
 
 int fclose(FILE *);
 int fflush(FILE *);
-FILE *fopen(char *, char *);
-FILE *freopen(char *, char *, FILE *);
+FILE *fopen(const char *, const char *);
+FILE *freopen(const char *, const char *, FILE *);
 void setbuf(FILE *, char *);
 int setvbuf(FILE *, char *, int, size_t);
 
-int fprintf(FILE *, char *, ...);
-int fscanf(FILE *, char *, ...);
-int printf(char *, ...);
-int scanf(char *, ...);
-int sprintf(char *, char *, ...);
-int sscanf(char *, char *, ...);
-int vfprintf(FILE *, char *, void *);
-int vprintf(char *, void *);
-int vsprintf(char *, char *, void *);
-int _vscanf(char *, void *);
-int _vsscanf(char *, char *, void *);
-int _vfscanf(FILE *, char *, void *);
+int fprintf(FILE *, const char *, ...);
+int fscanf(FILE *, const char *, ...);
+int printf(const char *, ...);
+int scanf(const char *, ...);
+int sprintf(char *, const char *, ...);
+int sscanf(const char *, const char *, ...);
+int vfprintf(FILE *, const char *, void *);
+int vprintf(const char *, void *);
+int vsprintf(char *, const char *, void *);
+int _vscanf(const char *, void *);
+int _vsscanf(const char *, const char *, void *);
+int _vfscanf(FILE *, const char *, void *);
 
 int fgetc(FILE *);
 char *fgets(char *, int, FILE *);
 int fputc(int, FILE *);
-int fputs(char *, FILE *);
+int fputs(const char *, FILE *);
 int getc(FILE *);
 int getchar(void);
 char *gets(char *);
 int putc(int, FILE *);
 int putchar(int);
-int puts(char *);
+int puts(const char *);
 int ungetc(int, FILE *);
 
 size_t fread(void *, size_t, size_t, FILE *);
-size_t fwrite(void *, size_t, size_t, FILE *);
+size_t fwrite(const void *, size_t, size_t, FILE *);
 
 int fgetpos(FILE *, fpos_t *);
 int fseek(FILE *, long, int);
-int fsetpos(FILE *, fpos_t *);
+int fsetpos(FILE *, const fpos_t *);
 long ftell(FILE *);
 void rewind(FILE *);
 
 void clearerr(FILE *);
 int feof(FILE *);
 int ferror(FILE *);
-void perror(char *);
+void perror(const char *);
 
 int __getc(FILE *);
 int __putc(int, FILE *);
@@ -126,3 +121,5 @@ int __putc(int, FILE *);
 
 #define ferror(fp)	((int) (fp)->err)
 #define feof(fp)	((int) (fp)->eof)
+
+extern long _ftype, _fcreator;

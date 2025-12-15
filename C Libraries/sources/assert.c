@@ -2,7 +2,7 @@
 /*
  *  assert.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -12,10 +12,13 @@
 
 
 int
-__assert(expr, file, line)
-char *expr, *file;
-int line;
+__assert(char *expr, char *file, int line)
 {
 	fprintf(stderr, "Assertion failed: %s, file %s, line %d\n", expr, file, line);
+	if (stderr->window) {
+		fprintf(stderr, "(press ÇreturnÈ to exit)");
+		fflush(stderr);
+		fgetc(stderr);
+	}
 	abort();
 }

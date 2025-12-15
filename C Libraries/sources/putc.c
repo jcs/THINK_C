@@ -2,7 +2,7 @@
 /*
  *  putc.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -10,10 +10,9 @@
 
 
 int
-fputs(s, fp)
-register char *s;
-register FILE *fp;
+fputs(register const char *s, register FILE *fp)
 {
+#pragma options(honor_register)
 	while (*s) {
 		if (putc(*s++, fp) < 0)
 			return(EOF);
@@ -23,8 +22,7 @@ register FILE *fp;
 
 
 int
-puts(s)
-char *s;
+puts(const char *s)
 {
 	if (fputs(s, stdout) < 0)
 		return(EOF);
@@ -33,27 +31,21 @@ char *s;
 
 
 int
-fputc(c, fp)
-int c;
-register FILE *fp;
+fputc(int c, FILE *fp)
 {
 	return(putc(c, fp));
 }
 
 
-#undef putc
 int
-putc(c, fp)
-int c;
-FILE *fp;
+(putc)(int c, FILE *fp)
 {
-	return(fputc(c, fp));
+	return(putc(c, fp));
 }
 
 
-#undef putchar
 int
-putchar(c)
+(putchar)(int c)
 {
-	return(fputc(c, stdout));
+	return(putchar(c));
 }

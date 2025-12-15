@@ -2,7 +2,7 @@
 /*
  *  signal.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -15,9 +15,7 @@ static __sig_func sig[__NSIG+1];
 
 
 __sig_func
-signal(i, f)
-int i;
-__sig_func f;
+signal(int i, __sig_func f)
 {
 	__sig_func oldf;
 	
@@ -32,8 +30,7 @@ __sig_func f;
 
 
 int
-raise(i)
-int i;
+raise(int i)
 {
 	__sig_func f;
 	
@@ -45,7 +42,7 @@ int i;
 	if (f != SIG_IGN) {
 		sig[i] = SIG_DFL;
 		if (f == SIG_DFL)
-			ExitToShell();
+			_exit(0);
 		(*f)(i);
 	}
 	return(0);
@@ -53,8 +50,8 @@ int i;
 
 
 void
-abort()
+abort(void)
 {
 	raise(SIGABRT);
-	ExitToShell();
+	_exit(0);
 }

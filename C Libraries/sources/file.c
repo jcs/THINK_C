@@ -2,16 +2,16 @@
 /*
  *  file.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
+
+#include <MacHeaders>
 
 #include "stdio.h"
 #include "string.h"
 #include "errno.h"
 #include "ansi_private.h"
-
-#include <FileMgr.h>
 
 
 static char *gen(char *, char *, int *);
@@ -23,20 +23,15 @@ static char *gen(char *, char *, int *);
  */
 
 int
-remove(s)
-char *s;
+remove(const char *s)
 {
-	ioParam pb;
+	IOParam pb;
 	char buf[FILENAME_MAX];
 	
 	pb.ioNamePtr = __c2p(s, buf);
 	pb.ioVRefNum = 0;
 	pb.ioVersNum = 0;
-	asm {
-		lea		pb,a0
-		_PBDelete
-	}
-	if (pb.ioResult) {
+	if (PBDeleteSync(&pb) != noErr) {
 		errno = pb.ioResult;
 		return(-1);
 	}
@@ -50,21 +45,16 @@ char *s;
  */
 
 int
-rename(s, t)
-char *s, *t;
+rename(const char *s, const char *t)
 {
-	ioParam pb;
-	char old[FILENAME_MAX], new[FILENAME_MAX];
+	IOParam pb;
+	char oldfile[FILENAME_MAX], newfile[FILENAME_MAX];
 	
-	pb.ioNamePtr = __c2p(s, old);
+	pb.ioNamePtr = __c2p(s, oldfile);
 	pb.ioVRefNum = 0;
 	pb.ioVersNum = 0;
-	pb.ioMisc = (Ptr) __c2p(t, new);
-	asm {
-		lea		pb,a0
-		_PBRename
-	}
-	if (pb.ioResult) {
+	pb.ioMisc = (Ptr) __c2p(t, newfile);
+	if (PBRenameSync(&pb) != noErr) {
 		errno = pb.ioResult;
 		return(-1);
 	}
@@ -80,14 +70,14 @@ char *s, *t;
  */
 
 FILE *
-tmpfile()
+tmpfile(void)
 {
 	static int index;
 	char buf[L_tmpnam];
 	register FILE *fp;
 	
 	if (gen(buf, "scratch", &index) && (fp = fopen(buf, "wb+"))) {
-		fp->delete = 1;
+		fp->remove = 1;
 		return(fp);
 	}
 	return(NULL);
@@ -100,8 +90,7 @@ tmpfile()
  */
 
 char *
-tmpnam(s)
-char *s;
+tmpnam(char *s)
 {
 	static char buf[L_tmpnam];
 	static int index;
@@ -118,12 +107,10 @@ char *s;
  */
 
 static char *
-gen(buf, root, index)
-char *buf, *root;
-register int *index;
+gen(char *buf, char *root, int *index)
 {
 	int start = *index;
-	fileParam pb;
+	FileParam pb;
 	
 	buf[0] = strlen(root) + 4;
 	pb.ioNamePtr = (StringPtr) buf;
@@ -136,26 +123,12 @@ register int *index;
 	do {
 		if (++*index > 9999)
 			*index = 1;
+		if (*index == start)
+			return(NULL);
 		sprintf(&buf[1], "%s%.4d", root, *index);
-		asm {
-			lea		pb,a0
-			_PBGetFInfo
-		}
-		if (pb.ioResult == fnfErr)
-			goto done;
-	} while (*index != start);
-	return(NULL);
+	} while (PBGetFInfoSync(&pb) != fnfErr);
+	
+		/*  got it - convert to C string  */
 
-		/*  success - convert to C string  */
-		
-done:
-	asm {
-		movea.l	buf,a0
-		movea.l	a0,a1
-		moveq	#0,d0
-		move.b	(a0)+,d0
-@1		move.b	(a0)+,(a1)+
-		dbra	d0,@1
-	}
-	return(buf);
+	return(memmove(&buf[0], &buf[1], Length(buf) + 1));
 }

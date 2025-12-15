@@ -2,16 +2,18 @@
 /*
  *  console.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
 #include <MacHeaders>
-#include <PrintMgr.h>
-extern Boolean WWExist : 0x8F2;
 
 /*  remove this line to work on ALL systems  */
 #include <PrintTraps.h>		/*  requires System 4.1  */
+
+#ifndef __PRINTTRAPS__
+#include <Printing.h>
+#endif
 
 #include "stdio.h"
 #include "stddef.h"
@@ -34,13 +36,13 @@ static WindowPeek cflush(FILE *);
 
 static void console_exit(void);
 static int consoleio(FILE *, int);
-static pascal void myStdText(int, char *, Point, Point);
+static pascal void myStdText(short, char *, Point, Point);
 
 static void cleos(int);
 static void cleol(void);
-static void output(unsigned char *, int);
+static void output(unsigned char *, short);
 static void overwrite(unsigned char *, long);
-static void delete(int, int);
+static void blank(int, int);
 static void insert(char, int);
 static void pad(char, long, long);
 static void paste(int, int);
@@ -51,8 +53,6 @@ static char *copy(void);
 static void endcopy(void);
 static void newline(void);
 static void resize(void);
-static void setup(WindowPeek, struct save *);
-static void restore(struct save *);
 static void use(WindowPeek);
 
 static int open_console_driver(void);
@@ -71,9 +71,6 @@ static void doPaste(void);
 
 static void print_console(void);
 static void print(void);
-
-static pascal Handle NewHandle(long);
-static pascal void DisposHandle(void *);
 
 static struct console {
 	WindowPeek			wp;
@@ -106,6 +103,8 @@ struct save {
 	WindowPeek			console;
 	GrafPtr				port;
 };
+static void setup(WindowPeek, struct save *);
+static void restore(struct save *);
 
 static struct {
 	unsigned char	*buf;
@@ -149,7 +148,7 @@ static struct drvr {
  */
 
 FILE *
-fopenc()
+fopenc(void)
 {
 	return(freopenc(NULL, __getfile()));
 }
@@ -165,8 +164,7 @@ fopenc()
  */
 
 FILE *
-freopenc(fp2, fp)
-register FILE *fp2, *fp;
+freopenc(FILE *fp2, FILE *fp)
 {
 	if (fp == NULL)
 		return(NULL);
@@ -193,9 +191,7 @@ register FILE *fp2, *fp;
  */
 
 void
-cgotoxy(x, y, fp)
-int x, y;
-FILE *fp;
+cgotoxy(int x, int y, FILE *fp)
 {
 	struct save save;
 	
@@ -214,9 +210,7 @@ FILE *fp;
  */
 
 void
-cgetxy(x, y, fp)
-int *x, *y;
-FILE *fp;
+cgetxy(int *x, int *y, FILE *fp)
 {
 	struct save save;
 	
@@ -236,8 +230,7 @@ FILE *fp;
  */
 
 void
-ccleos(fp)
-FILE *fp;
+ccleos(FILE *fp)
 {
 	struct save save;
 	
@@ -253,8 +246,7 @@ FILE *fp;
  */
 
 void
-ccleol(fp)
-FILE *fp;
+ccleol(FILE *fp)
 {
 	struct save save;
 	
@@ -270,9 +262,7 @@ FILE *fp;
  */
 
 void
-csettabs(tabs, fp)
-int tabs;
-FILE *fp;
+csettabs(int tabs, FILE *fp)
 {
 	struct save save;
 	
@@ -290,9 +280,7 @@ FILE *fp;
  */
 
 void
-csetmode(mode, fp)
-int mode;
-FILE *fp;
+csetmode(int mode, FILE *fp)
 {
 	struct save save;
 
@@ -324,9 +312,7 @@ FILE *fp;
  */
 
 void
-cinverse(on, fp)
-int on;
-FILE *fp;
+cinverse(int on, FILE *fp)
 {
 	register WindowPeek wp = cflush(fp);
 	struct save save;
@@ -358,12 +344,12 @@ FILE *fp;
  */
 
 void
-cshow(fp)
-register FILE *fp;
+cshow(FILE *fp)
 {
 	WindowPeek wp = cflush(fp);
 
-	SelectWindow(wp);
+	if (wp != (WindowPeek) FrontWindow())
+		SelectWindow(wp);
 	ShowWindow(wp);
 }
 
@@ -374,8 +360,7 @@ register FILE *fp;
  */
 
 void
-chide(fp)
-FILE *fp;
+chide(FILE *fp)
 {
 	HideWindow(cflush(fp));
 }
@@ -387,10 +372,7 @@ FILE *fp;
  */
 
 void
-cecho2file(s, append, fp)
-char *s;
-int append;
-FILE *fp;
+cecho2file(char *s, int append, FILE *fp)
 {
 	struct save save;
 	
@@ -408,8 +390,7 @@ FILE *fp;
  */
 
 void
-cecho2printer(fp)
-FILE *fp;
+cecho2printer(FILE *fp)
 {
 	struct save save;
 	
@@ -433,7 +414,7 @@ FILE *fp;
  */
 
 void
-__open_std()
+__open_std(void)
 {
 	FILE *fp = NULL;
 	char buf[40];
@@ -458,29 +439,21 @@ __open_std()
  */
 
 static void
-InitConsole()
+InitConsole(void)
 {
 	MenuHandle menu;
+	int i;
 
 		/*  initialize the Memory Manager  */
-		
-	asm {
-		moveq	#9,d1
-		tst.w	ROM85
-		bmi.s	@1
-		_MaxApplZone
-@1		_MoreMasters
-		dbra	d1,@1
-	}
+	
+	if (ROM85 >= 0)
+		MaxApplZone();
+	for (i = 0; i < 10; i++)
+		MoreMasters();
 	
 		/*  initialize Quickdraw  */
 	
-	asm {
-		move.l	#206,d0
-		_NewPtr
-		pea		202(a0)
-		_InitGraf
-	}
+	InitGraf(NewPtr(206) + 202);
 	
 		/*  initialize the Toolbox  */
 		
@@ -502,11 +475,7 @@ InitConsole()
 	
 		/*  ready to receive events  */
 		
-	asm {
-		moveq	#0,d0
-		subq.w	#1,d0
-		_FlushEvents
-	}
+	FlushEvents(everyEvent, 0);
 	InitCursor();
 	console_environment = 1;
 }
@@ -518,7 +487,7 @@ InitConsole()
  */
 
 static void
-ProcessEvent()
+ProcessEvent(void)
 {
 	int key;
 	EventRecord event;
@@ -598,7 +567,7 @@ doMenu:
  */
 
 static WindowPeek
-new_console()
+new_console(void)
 {
 	GrafPtr savePort;
 	struct console **cH;
@@ -613,7 +582,7 @@ new_console()
 	
 		/*  create the window  */
 		
-	wp = (WindowPeek) NewWindow(0, &wbox, console_options.title, 0, console_options.procID, -1, 0, 0);
+	wp = (WindowPeek) NewWindow(0, &wbox, console_options.title, 0, console_options.procID, (Ptr) -1, 0, 0);
 	MoveWindow(wp, console_options.left, console_options.top, 0);
 	SetPort(c.wp = wp);
 	
@@ -686,7 +655,7 @@ new_console()
  */
 
 static void
-kill_console()
+kill_console(void)
 {
 	register FILE *fp;
 	int i = 0, n;
@@ -719,7 +688,7 @@ kill_console()
  */
 
 static void
-closeecho()
+closeecho(void)
 {
 	if (c.echo2fp) {
 		if (c.spool)
@@ -735,8 +704,7 @@ closeecho()
  */
 
 static WindowPeek
-cflush(fp)
-register FILE *fp;
+cflush(FILE *fp)
 {
 	WindowPeek wp = __checkfile(fp)->window;
 	int n;
@@ -758,7 +726,7 @@ register FILE *fp;
  */
 
 static void
-console_exit()
+console_exit(void)
 {
 	register FILE *fp;
 	int n;
@@ -799,9 +767,7 @@ console_exit()
  */
 
 static int
-consoleio(fp, i)
-register FILE *fp;
-int i;
+consoleio(FILE *fp, int i)
 {
 	struct save save;
 	int result = 0;
@@ -853,10 +819,7 @@ int i;
 		
 	if (interrupted) {
 		interrupted = 0;
-		asm {
-			moveq	#keyDownMask,d0
-			_FlushEvents
-		}
+		FlushEvents(keyDownMask, 0);
 		fp->cnt = 0;
 		raise(SIGINT);
 		errno = EINTR;
@@ -876,10 +839,7 @@ int i;
  */
 
 static pascal void
-myStdText(n, s, numer, denom)
-register int n;
-register char *s;
-Point numer, denom;
+myStdText(register short n, register char *s, Point numer, Point denom)
 {
 	register char *t;
 	char buf;
@@ -916,8 +876,7 @@ Point numer, denom;
  */
 
 static void
-cleos(i)
-int i;
+cleos(int i)
 {
 	pad('\r', 0, c.nrows - i);
 	paste((**c.hTE).lineStarts[i], (**c.hTE).teLength);
@@ -931,10 +890,10 @@ int i;
  */
 
 static void
-cleol()
+cleol(void)
 {
 	register TEPtr pTE = deactivate();
-	register int *line = &pTE->lineStarts[c.cursor.v];
+	register short *line = &pTE->lineStarts[c.cursor.v];
 	register int selStart = line[0] + c.cursor.h;
 	register int selEnd = line[1] - 1;
 
@@ -952,9 +911,7 @@ cleol()
  */
 
 static void
-output(s, n)
-register unsigned char *s;
-register int n;
+output(register unsigned char *s, register short n)
 {
 	unsigned char *t;
 	register EvQElPtr q;
@@ -1027,12 +984,10 @@ register int n;
  */
 
 static void
-overwrite(s, n)
-unsigned char *s;
-register long n;
+overwrite(unsigned char *s, long n)
 {
 	register long m;
-	register int *line, selStart, selEnd;
+	register short *line, selStart, selEnd;
 	
 		/*  wrap output at "ncols"  */
 
@@ -1054,14 +1009,9 @@ more:
 		selEnd = selStart + m;
 	
 		/*  paste in new text  */
-		
-	asm {
-		movea.l	s,a0
-		move.l	m,d0
-		move.w	d0,TEScrpLength
-		movea.l	TEScrpHandle,a1
-		_PtrToXHand
-	}
+	
+	PtrToXHand(s, TEScrpHandle, m);
+	TEScrpLength = m;
 	paste(selStart, selEnd);
 	
 		/*  wrap to next line if necessary  */
@@ -1077,13 +1027,12 @@ more:
 
 
 /*
- *  delete - erase the indicated portion of the input field
+ *  blank - erase the indicated portion of the input field
  *
  */
 
 static void
-delete(selStart, selEnd)
-int selStart, selEnd;
+blank(int selStart, int selEnd)
 {
 	register TEPtr pTE = deactivate();
 	
@@ -1109,9 +1058,7 @@ int selStart, selEnd;
  */
 
 static void
-insert(ch, selStart)
-char ch;
-int selStart;
+insert(char ch, int selStart)
 {
 	register TEPtr pTE = deactivate();
 	
@@ -1137,9 +1084,7 @@ int selStart;
  */
 
 static void
-pad(ch, ofs, len)
-register char ch;
-register long ofs, len;
+pad(register char ch, register long ofs, register long len)
 {
 		/*  set scrap size  */
 		
@@ -1169,8 +1114,7 @@ register long ofs, len;
  */
 
 static void
-paste(selStart, selEnd)
-int selStart, selEnd;
+paste(int selStart, int selEnd)
 {
 	register TEPtr pTE = deactivate();
 	
@@ -1186,11 +1130,10 @@ int selStart, selEnd;
  */
 
 static int
-setcursor(sel)
-register int sel;
+setcursor(int sel)
 {
 	register TEPtr pTE = deactivate();
-	register int *line = &pTE->lineStarts[c.cursor.v];
+	register short *line = &pTE->lineStarts[c.cursor.v];
 	register int end = line[1] - 1;
 	
 	sel += line[0] + c.cursor.h;
@@ -1214,7 +1157,7 @@ register int sel;
  */
 
 static TEPtr
-deactivate()
+deactivate(void)
 {
 	if ((**c.hTE).active)
 		TEDeactivate(c.hTE);
@@ -1231,7 +1174,7 @@ deactivate()
  */
 
 static void
-strip()
+strip(void)
 {
 	register int i = c.nrows, j, k;
 	register TEPtr pTE = *c.hTE;
@@ -1271,7 +1214,7 @@ strip()
  */
 
 static void
-resize()
+resize(void)
 {
 	Rect bounds;
 	
@@ -1293,9 +1236,7 @@ resize()
  */
 
 static void
-setup(wp, save)
-register WindowPeek wp;
-struct save *save;
+setup(WindowPeek wp, struct save *save)
 {
 	Rect bounds;
 	
@@ -1324,8 +1265,7 @@ struct save *save;
  */
 
 static void
-restore(save)
-register struct save *save;
+restore(struct save *save)
 {
 	if (theConsole = save->console)
 		use(save->console);
@@ -1339,8 +1279,7 @@ register struct save *save;
  */
 
 static void
-use(wp)
-WindowPeek wp;
+use(WindowPeek wp)
 {
 	if (wp != c.wp) {
 		if (c.wp)
@@ -1360,7 +1299,7 @@ WindowPeek wp;
  */
 
 static char *
-copy()
+copy(void)
 {
 	asm {
 		movea.l	TEScrpHandle,a0
@@ -1385,12 +1324,9 @@ copy()
  */
 
 static void
-endcopy()
+endcopy(void)
 {
-	asm {
-		movea.l	TEScrpHandle,a0
-		_HUnlock
-	}
+	HUnlock(TEScrpHandle);
 }
 
 
@@ -1400,10 +1336,10 @@ endcopy()
  */
 
 static void
-newline()
+newline(void)
 {
 	register TEPtr pTE = deactivate();
-	register int *line, delta, len;
+	register short *line, delta, len;
 	Rect bounds;
 	RgnHandle rgn;
 	Handle hText;
@@ -1414,15 +1350,10 @@ newline()
 
 		/*  wait while mouse is down  */
 
-	asm {
-		lea		event,a0
-		moveq	#mDownMask,d0
-		_GetOSEvent
-		bne.s	@2
-@1		moveq	#mUpMask,d0
-		_GetOSEvent
-		bne.s	@1
-@2	}
+	if (GetOSEvent(mDownMask, &event)) {
+		while (!GetOSEvent(mUpMask, &event))
+			;
+	}
 	
 		/*  copy current line to echo-file  */
 		
@@ -1463,9 +1394,9 @@ newline()
  */
 
 static int
-open_console_driver()
+open_console_driver(void)
 {
-	int i;
+	short i;
 	DCtlHandle dceH;
 	register DCtlPtr dce;
 	
@@ -1514,9 +1445,9 @@ open_console_driver()
  */
 
 static int
-doClose()
+doClose(void)
 {
-	return(closeErr);
+	return(closErr);
 }
 
 
@@ -1526,15 +1457,15 @@ doClose()
  */
 
 static int
-doControl()
+doControl(void)
 {
-	register cntrlParam *pb;
+	register CntrlParam *pb;
 	DCtlPtr dce;
 	struct save save, save2;
 	register EventRecord *event;
 	int key;
+	long oldA5 = SetCurrentA5();
 	
-	SetUpA5();
 	asm {
 		move.l	a0,pb
 		move.l	a1,dce
@@ -1579,15 +1510,10 @@ doControl()
 			}
 			break;
 	}
-	asm {
-		movea.l	drvrH,a0
-		_HUnlock					;  unlock driver
-		movea.l	dce,a0
-		_RecoverHandle  SYS
-		_HUnlock					;  unlock DCE
-	}
+	HUnlock(drvrH);
+	HUnlock(RecoverHandleSys(dce));
 	restore(&save);
-	RestoreA5();
+	SetA5(oldA5);
 	return(0);
 }
 
@@ -1598,7 +1524,7 @@ doControl()
  */
 
 static void
-doCursor()
+doCursor(void)
 {
 	Point where;
 	
@@ -1624,8 +1550,7 @@ doCursor()
  */
 
 static void
-doClick(event)
-register EventRecord *event;
+doClick(EventRecord *event)
 {
 	int part;
 	
@@ -1658,9 +1583,7 @@ register EventRecord *event;
  */
 
 static void
-doZoom(where, part)
-Point where;
-int part;
+doZoom(Point where, int part)
 {
 	register WindowPeek wp = c.wp;
 
@@ -1685,8 +1608,7 @@ int part;
  */
 
 static void
-doGrow(where)
-Point where;
+doGrow(Point where)
 {
 	register WindowPeek wp = c.wp;
 	long size;
@@ -1708,8 +1630,7 @@ Point where;
  */
 
 static void
-doSelect(event)
-register EventRecord *event;
+doSelect(EventRecord *event)
 {
 	int extend = 0;
 	register TEPtr pTE;
@@ -1746,8 +1667,7 @@ register EventRecord *event;
  */
 
 static int
-doCmdKey(key)
-int key;
+doCmdKey(int key)
 {
 	if (c.raw)
 		return(key & 0x1F);		/*  controlify  */
@@ -1787,13 +1707,12 @@ int key;
  */
 
 static void
-doKey(key)
-register int key;
+doKey(int key)
 {
 	register TEPtr pTE = *c.hTE;
 	register int selStart = pTE->selStart;
 	register int selEnd = pTE->selEnd;
-	register int len;
+	register short len;
 	register char *p;
 
 	if (!c.reading || c.inverse && key > 0x7F)
@@ -1814,10 +1733,10 @@ register int key;
 				in.ptr = in.buf;
 				selStart = in.min;
 				selEnd = in.max;
-				goto delete;
+				goto blank;
 			case '\b':						/*  backspace  */
 				if (c.edit)
-					goto delete;
+					goto blank;
 				if (c.cbreak)
 					goto buffer;
 				if (in.ptr == in.buf)
@@ -1865,7 +1784,7 @@ register int key;
 	
 		/*  delete any existing selection  */
 
-delete:
+blank:
 	if (c.edit) {
 		if (selStart == selEnd) {
 			if (key != '\b')
@@ -1874,7 +1793,7 @@ delete:
 		}
 		if (selStart < in.min || selEnd > in.max)
 			goto beep;
-		delete(selStart, selEnd);
+		blank(selStart, selEnd);
 	}
 
 		/*  insert the key  */
@@ -1921,7 +1840,7 @@ beep:
  */
 
 static void
-doCut()
+doCut(void)
 {
 	register TEPtr pTE = *c.hTE;
 	
@@ -1944,7 +1863,7 @@ doCut()
  */
 
 static void
-doCopy()
+doCopy(void)
 {
 	register TEPtr pTE = *c.hTE;
 	
@@ -1967,7 +1886,7 @@ doCopy()
  */
 
 static void
-doPaste()
+doPaste(void)
 {
 	if (!c.reading || (**c.hTE).selStart < in.min || (**c.hTE).selEnd > in.max) {
 		SysBeep(2);
@@ -1991,27 +1910,20 @@ doPaste()
  */
 
 static void
-print_console()
+print_console(void)
 {
 		/*  check for availability of printing  */
 
-#ifdef _PrintTraps_
-	asm {
-		move.w	#0xA89F,d0
-		_GetTrapAddress
-		move.l	a0,a1
-		move.w	#0xA8FD,d0
-		_GetTrapAddress
-		cmpa.l	a0,a1
-		bne.s	@ok
+#ifdef __PRINTTRAPS__
+	if (GetTrapAddress(0xA8FD) == GetTrapAddress(0xA89F)) {
+		c.echo2fp->remove = 0;
+		return;
 	}
-	c.echo2fp->delete = 0;
-	return;
 #endif
 	
 		/*  print away  */
 		
-ok:	if (!noPrint) {
+	if (!noPrint) {
 		PrOpen();
 		if (!PrError()) {
 			print();
@@ -2027,7 +1939,7 @@ ok:	if (!noPrint) {
  */
 
 static void
-print()
+print(void)
 {
 	static THPrint hPrint;
 	THPrint h;
@@ -2091,30 +2003,4 @@ print()
 	SetPort(savePort);
 	if ((**h).prJob.bJDocLoop == bSpoolLoop && !PrError())
 		PrPicFile(h, NULL, NULL, NULL, &status);
-}
-
-
-/* ---------- memory manager glue ---------- */
-
-
-static pascal Handle
-NewHandle(size)
-long size;
-{
-	asm {
-		move.l	size,d0
-		_NewHandle
-		move.l	a0,d0
-	}
-}
-
-
-static pascal void
-DisposHandle(h)
-void *h;
-{
-	asm {
-		movea.l	h,a0
-		_DisposHandle
-	}
 }

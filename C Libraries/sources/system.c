@@ -2,7 +2,7 @@
 /*
  *  system.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -10,16 +10,14 @@
 
 
 char *
-getenv(s)
-char *s;
+getenv(const char *s)
 {
 	return(NULL);		/*  not available  */
 }
 
 
 int
-system(s)
-char *s;
+system(const char *s)
 {
 	return(0);			/*  not available  */
 }

@@ -2,7 +2,7 @@
 /*
  *  locale.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
@@ -19,9 +19,7 @@ static struct lconv lconv = {
 
 
 char *
-setlocale(category, locale)
-int category;
-char *locale;
+setlocale(int category, const char *locale)
 {
 	if (locale && strcmp(locale, "C") && strcmp(locale, ""))
 		return(NULL);
@@ -30,24 +28,21 @@ char *locale;
 
 
 struct lconv *
-localeconv()
+localeconv(void)
 {
 	return(&lconv);
 }
 
 
 int
-strcoll(s1, s2)
-char *s1, *s2;
+strcoll(const char *s1, const char *s2)
 {
 	return(strcmp(s1, s2));
 }
 
 
 size_t
-strxfrm(s1, s2, n)
-char *s1, *s2;
-size_t n;
+strxfrm(char *s1, const char *s2, size_t n)
 {
 	strncpy(s1, s2, n);
 	return(strlen(s2));

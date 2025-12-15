@@ -2,13 +2,14 @@
 /*
  *  VIA_timer.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
+#include <MacHeaders>
+
 #include "stdlib.h"
 #include "profile.h"
-#include <DeviceMgr.h>
 
 #define vT1C		(512*4)
 #define vT1CH		(512*5)
@@ -45,7 +46,7 @@ static Boolean timer_running, exithook_installed;
  */
 
 long
-VIA_ticks()
+VIA_ticks(void)
 {
 	if (!timer_running)
 		start_VIA_timer();
@@ -67,7 +68,7 @@ VIA_ticks()
  */
 
 void
-start_VIA_timer()
+start_VIA_timer(void)
 {	
 		/*  install rollover interrupt  */
 
@@ -117,7 +118,7 @@ A5:		dc.l	0				;  store app's A5 here
  */
 
 void
-stop_VIA_timer()
+stop_VIA_timer(void)
 {
 	if (timer_running) {
 		if (!(save.enable & 0x40))

@@ -2,27 +2,17 @@
 /*
  *  str.c
  *
- *  Copyright (c) 1989 Symantec Corporation.  All rights reserved.
+ *  Copyright (c) 1991 Symantec Corporation.  All rights reserved.
  *
  */
 
-typedef unsigned long size_t;
+#pragma options(!require_protos)
 
-char *strcpy(void);
-char *strcat(void);
-int strcmp(void);
-char *strchr(void);
-size_t strcspn(void);
-char *strpbrk(void);
-char *strrchr(void);
-size_t strspn(void);
-char *strstr(void);
-char *strtok(void);
-size_t strlen(void);
+#include "size_t.h"
 
 
 char *
-strcpy(/* char *s1, char *s2 */)
+strcpy(/* char *s1, const char *s2 */)
 {
 	asm {
 		movea.l	4(sp),a0		;  A0 = s1
@@ -35,7 +25,7 @@ strcpy(/* char *s1, char *s2 */)
 
 
 char *
-strcat(/* char *s1, char *s2 */)
+strcat(/* char *s1, const char *s2 */)
 {
 	asm {
 		movea.l	4(sp),a0		;  A0 = s1
@@ -51,7 +41,7 @@ strcat(/* char *s1, char *s2 */)
 
 
 int
-strcmp(/* char *s1, char *s2 */)
+strcmp(/* const char *s1, const char *s2 */)
 {
 	asm {
 		movea.l	4(sp),a0		;  A0 = s1
@@ -71,11 +61,15 @@ strcmp(/* char *s1, char *s2 */)
 
 
 char *
-strchr(/* char *s, int c */)
+strchr(/* const char *s, int c */)
 {
 	asm {
 		movea.l	4(sp),a0		;  A0 = s
-		move.w	8(sp),d1		;  D1.B = (char) c
+#if __option(int_4)
+		move.b	11(sp),d1		;  D1.B = (char) c
+#else
+		move.b	9(sp),d1		;  D1.B = (char) c
+#endif
 		moveq	#0,d0			;  D0.L = result
 		bra.s	@2
 @1		tst.b	(a0)+
@@ -88,7 +82,7 @@ strchr(/* char *s, int c */)
 
 
 size_t
-strcspn(/* char *s1, char *s2 */)
+strcspn(/* const char *s1, const char *s2 */)
 {
 	asm {
 		movea.l	4(sp),a0		;  A0 = s1
@@ -106,7 +100,7 @@ strcspn(/* char *s1, char *s2 */)
 
 
 char *
-strpbrk(/* char *s1, char *s2 */)
+strpbrk(/* const char *s1, const char *s2 */)
 {
 	asm {
 		movea.l	4(sp),a0		;  A0 = s1
@@ -125,11 +119,15 @@ strpbrk(/* char *s1, char *s2 */)
 
 
 char *
-strrchr(/* char *s, int c */)
+strrchr(/* const char *s, int c */)
 {
 	asm {
 		movea.l	4(sp),a0		;  A0 = s
-		move.w	8(sp),d1		;  D1.B = (char) c
+#if __option(int_4)
+		move.b	11(sp),d1		;  D1.B = (char) c
+#else
+		move.b	9(sp),d1		;  D1.B = (char) c
+#endif
 		moveq	#0,d0			;  D0.L = result
 @1		cmp.b	(a0),d1
 		bne.s	@2
@@ -141,7 +139,7 @@ strrchr(/* char *s, int c */)
 
 
 size_t
-strspn(/* char *s1, char *s2 */)
+strspn(/* const char *s1, const char *s2 */)
 {
 	asm {
 		movea.l	4(sp),a0		;  A0 = s1
@@ -160,7 +158,7 @@ strspn(/* char *s1, char *s2 */)
 
 
 char *
-strstr(/* char *s1, char *s2 */)
+strstr(/* const char *s1, const char *s2 */)
 {
 	asm {
 		move.l	4(sp),d0		;  D0.L = result
@@ -180,7 +178,7 @@ strstr(/* char *s1, char *s2 */)
 
 
 char *
-strtok(/* char *s1, char *s2 */)
+strtok(/* char *s1, const char *s2 */)
 {
 	static char *next;
 	
@@ -224,7 +222,7 @@ strtok(/* char *s1, char *s2 */)
 
 
 size_t
-strlen(/* char *s */)
+strlen(/* const char *s */)
 {
 	asm {
 		moveq	#-1,d0			;  D0.L = result
